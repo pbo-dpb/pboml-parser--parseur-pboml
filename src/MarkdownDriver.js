@@ -1,37 +1,55 @@
 import Callbacks from "./Callbacks";
-import { marked } from "marked";
+import { Marked } from "marked";
 import markedLinkifyIt from "marked-linkify-it";
 import DOMPurify from "dompurify";
 import markedKatex from "marked-katex-extension";
 
+const markedOptions = {
+    async: false,
+    pedantic: false,
+    gfm: true,
+    silent: true,
+};
+
+const katexExtension = () =>
+    markedKatex({
+        throwOnError: false,
+        output: "mathml",
+        delimiters: { inline: "$$" },
+    });
+
+/*
+ * Parsers are configured once and shared by every driver. Configuring the
+ * global `marked` object in the constructor (as was done before) added the
+ * KaTeX extension again for every driver, and since a driver is created for
+ * every table cell, label, note, etc., parsing got slower for the whole life
+ * of the page. It also leaked URL conversion from one driver to all others.
+ */
+const parsers = {
+    standard: new Marked(markedOptions, katexExtension()),
+    withLinks: new Marked(
+        markedOptions,
+        katexExtension(),
+        markedLinkifyIt({}, {}),
+    ),
+};
+
 export default class MarkdownDriver {
     static parseGenericMarkdown(markdown) {
-        return DOMPurify.sanitize(marked.parse(markdown));
+        return DOMPurify.sanitize(parsers.standard.parse(markdown));
     }
 
     constructor() {
-        marked.use({
-            async: false,
-            pedantic: false,
-            gfm: true,
-            silent: true,
-        });
-
-        marked.use(
-            markedKatex({
-                throwOnError: false,
-                output: "mathml",
-                delimiters: { inline: "$$" },
-            }),
-        );
+        this.renderInline = false;
+        this.convertUrls = false;
     }
 
     shouldRenderInline(val = true) {
         this.renderInline = val;
     }
 
-    shouldConvertUrls() {
-        marked.use(markedLinkifyIt({}, {}));
+    shouldConvertUrls(val = true) {
+        this.convertUrls = val;
     }
 
     /* Hackish method to prevent Firefox from rendering fiscal years on two lines with the dash character not being the hypenation character. */
@@ -66,10 +84,11 @@ export default class MarkdownDriver {
         Special transformations
         */
 
+        const parser = this.convertUrls ? parsers.withLinks : parsers.standard;
         if (this.renderInline) {
-            content = marked.parseInline(content);
+            content = parser.parseInline(content);
         } else {
-            content = marked.parse(content);
+            content = parser.parse(content);
         }
         // Only run sanitize if not in test environment (DOMPurify is not available in test environment)
         if (process.env.NODE_ENV !== "test")

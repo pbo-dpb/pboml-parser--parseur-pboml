@@ -63,6 +63,6 @@ Les tranches en lecture seule affichent le message standard et des aperçus EN/F
 
 ## Particularités et limites connues
 
-- `marked.use()` est appelé dans **chaque** constructeur de `MarkdownDriver`, et `marked` est un singleton au niveau du module : les extensions sont donc enregistrées encore et encore. De plus, dès qu'**un** `MarkdownDriver` appelle `shouldConvertUrls()` (ce que font les annotations), la conversion des URL en liens reste active pour tous les rendus suivants, y compris ceux des tranches Markdown.
+- `MarkdownDriver` utilise deux instances `Marked` créées une seule fois au niveau du module (une sans et une avec linkify). N'appelez jamais le `marked.use()` global depuis un pilote : il ajoute les extensions à chaque appel et, comme un pilote est créé pour chaque cellule de tableau, étiquette et note, l'analyse ralentit alors pendant toute la durée de vie de la page.
 - Les liens vers les notes sont ajoutés par un post-traitement du DOM, après le rendu de Vue. Le contenu modifié par `afterMarkdownRendering` ou rendu hors d'un conteneur `.pboml-prose` n'est pas traité.
 - Les erreurs KaTeX ne sont pas levées (`throwOnError: false`). Une formule invalide est affichée avec le message d'erreur de KaTeX.

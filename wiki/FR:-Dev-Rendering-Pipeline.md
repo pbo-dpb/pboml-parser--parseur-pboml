@@ -70,6 +70,7 @@ Tout le Markdown passe par `src/MarkdownDriver.js` :
 2. `marked` (GFM ; `parseInline` quand `shouldRenderInline(true)` est utilisé)
    - formules **KaTeX** avec `marked-katex-extension`, sortie en MathML, délimiteur en ligne `$$`
    - **linkify-it** (seulement après un appel à `shouldConvertUrls()` ; les annotations l'utilisent)
+   - Les deux analyseurs sont des instances `Marked` créées une seule fois et partagées par tous les pilotes : créer un pilote ne coûte presque rien et les réglages ne passent jamais d'un pilote à l'autre
 3. `DOMPurify.sanitize()` (sauté quand `NODE_ENV === "test"`)
 4. Une correction pour les exercices financiers : `>2023-24<` devient `2023&shy;-24` avec `hyphenate-character: ''`, pour que Firefox ne coupe pas la ligne au tiret
 5. `document.pbomlCallbacks.afterMarkdownRendering(html)` (le résultat n'est **pas** nettoyé de nouveau)

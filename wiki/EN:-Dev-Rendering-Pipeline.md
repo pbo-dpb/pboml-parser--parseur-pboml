@@ -70,6 +70,7 @@ All Markdown goes through `src/MarkdownDriver.js`:
 2. `marked` (GFM; `parseInline` when `shouldRenderInline(true)` is set)
    - **KaTeX** math through `marked-katex-extension`, output as MathML, inline delimiter `$$`
    - **linkify-it** (only when `shouldConvertUrls()` is called; annotations use it)
+   - Both parsers are `Marked` instances created once and shared by all drivers, so creating a driver is cheap and settings never leak between drivers
 3. `DOMPurify.sanitize()` (skipped when `NODE_ENV === "test"`)
 4. A fiscal-year fix: `>2023-24<` becomes `2023&shy;-24` with `hyphenate-character: ''`, so Firefox does not break the line at the dash
 5. `document.pbomlCallbacks.afterMarkdownRendering(html)` (the result is **not** sanitized again)

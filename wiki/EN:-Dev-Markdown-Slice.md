@@ -63,6 +63,6 @@ Read-only slices show the standard read-only notice and EN/FR previews.
 
 ## Known quirks and limitations
 
-- `marked.use()` is called in **every** `MarkdownDriver` constructor, and `marked` is a module-level singleton, so extensions are registered again and again. Also, as soon as **any** `MarkdownDriver` calls `shouldConvertUrls()` (annotations do), linkification stays on for every later render, including Markdown slices.
+- `MarkdownDriver` uses two `Marked` instances created once at module level (one without and one with linkify). Never call the global `marked.use()` from a driver: it adds the extensions again every time, and since a driver is created for every table cell, label and note, parsing then gets slower for the life of the page.
 - Annotation links are added by DOM post-processing, after Vue renders. Content changed by `afterMarkdownRendering` or rendered outside a `.pboml-prose` container is not processed.
 - KaTeX errors are not thrown (`throwOnError: false`). Invalid math is rendered as KaTeX's error output instead.

@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from "vite-plus/test";
+import { marked } from "marked";
 import MarkdownDriver from "../src/MarkdownDriver";
 
 describe("MarkdownDriver", () => {
@@ -86,15 +87,30 @@ describe("MarkdownDriver", () => {
         );
     });
 
-    // KNOWN BUG: options are set with the global `marked.use()`. Once any
-    // driver calls shouldConvertUrls() (annotations do), every later driver
-    // also converts URLs, and each new driver adds the KaTeX extension again.
-    it.fails("keeps URL conversion local to the driver that asked for it", () => {
+    // Bare domains (no "https://" or "www.") are only linked by the linkify
+    // extension; GFM already links full URLs for every driver.
+    it("keeps URL conversion local to the driver that asked for it", () => {
         const withLinks = new MarkdownDriver();
         withLinks.shouldConvertUrls();
-        withLinks.render("https://example.com");
+        expect(withLinks.render("Visit pbo-dpb.ca today")).toContain("<a ");
         expect(
-            new MarkdownDriver().render("https://example.com"),
+            new MarkdownDriver().render("Visit pbo-dpb.ca today"),
         ).not.toContain("<a ");
+    });
+
+    // Performance regression: the driver used to call the global
+    // `marked.use()` in its constructor, adding the KaTeX extension again for
+    // every driver (one per table cell, label, note…), so each parse got
+    // slower for the life of the page.
+    it("does not add extensions to the global marked object", () => {
+        const countInlineExtensions = () =>
+            marked.defaults.extensions?.inline?.length ?? 0;
+        const before = countInlineExtensions();
+        for (let i = 0; i < 50; i++) {
+            const md = new MarkdownDriver();
+            md.shouldConvertUrls();
+            md.render("$$x$$ pbo-dpb.ca");
+        }
+        expect(countInlineExtensions()).toBe(before);
     });
 });
