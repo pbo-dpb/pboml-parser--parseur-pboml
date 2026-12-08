@@ -142,10 +142,34 @@ Pour les fichiers Word, `StructureImporterDocxPicker.vue` supprime aussi tout ce
 | Composant | Rôle |
 |:-|:-|
 | `BilingualInput.vue` | Champs EN + FR liés à un objet `{en, fr}` (option `inputSize: "lg"` pour des zones de texte). |
-| `MarkdownTextarea.vue` / `MarkdownInput.vue` | Saisie en Markdown (avec un bouton pour coller en texte brut). |
+| `MarkdownTextarea.vue` / `MarkdownInput.vue` | Saisie en Markdown. Convertit le HTML collé (voir [plus bas](#coller-dans-les-champs-markdown)) et offre un bouton pour coller en texte brut. |
 | `BigRadioInput.vue`, `RadioInput.vue`, `SelectInput.vue`, `CheckboxInput.vue`, `NumberInput.vue`, `SingleInput.vue` | Contrôles de formulaire génériques. |
 | `BibtexTextarea.vue` | Saisie BibTeX pour les annotations. |
 | `ChoiceRenderer.js` | Affiche `slice.choices` sous forme de boutons radio avec un aperçu de chaque choix. En choisir un copie ses clés dans la tranche. |
+
+### Coller dans les champs Markdown
+
+`MarkdownTextarea.vue` gère lui-même les événements de collage :
+
+- **HTML dans le presse-papiers** (Word, pages Web) → converti avec `HtmlMarkdownConverter`, puis inséré au curseur.
+- **Texte brut seulement** → inséré tel quel, sans conversion (les sauts de ligne et les caractères comme `*`, `_`, `<` sont conservés).
+- **Bouton « coller en texte brut »** → lit `text/plain` dans le presse-papiers et l'insère tel quel.
+
+Dans les trois cas, les espaces et sauts de ligne au début et à la fin du contenu collé sont retirés.
+
+`HtmlMarkdownConverter` (aussi utilisé par l'importateur Word) applique ces règles après Turndown :
+
+| Entrée | Résultat |
+|:-|:-|
+| `<sup>`, `<sub>` ou un `<span>` avec `vertical-align: super/sub` | Conservé en HTML brut `<sup>…</sup>` / `<sub>…</sub>` (rendu par marked, autorisé par DOMPurify). Ne s'applique pas dans les liens internes (`href="#…"`), pour que les appels de note fonctionnent toujours. |
+| Espace insécable (`U+00A0`) | Conservée telle quelle (montants comme `650 $`, ponctuation française). |
+| Suite d'espaces mêlant espaces insécables et ordinaires (p. ex. `&nbsp; ` de Word) | Fusionnée en une seule espace : une espace **ordinaire** après `.`, `!` ou `?` (suivi ou non d'un guillemet ou d'une parenthèse fermante), une espace **insécable** ailleurs. Les suites en début ou en fin de ligne ne sont pas modifiées. |
+| Puces Word en début de ligne (`·`, `•`, `×`, `o`, `§`, Wingdings) suivies d'espaces | Éléments de liste Markdown (`o` ou `§` suivi d'espaces insécables → 2e ou 3e niveau). Un `×` ailleurs dans le texte est conservé. |
+| `$` | Échappé en `\$` (KaTeX utilise `$$`). |
+| Liens d'appel de note (`[\[1\]](#_ftn1)`) | Remplacés par le marqueur `[^🟠]`. |
+| Tout ce qui suit une ligne horizontale à la fin | Retiré (liste des notes collée depuis Word). |
+| Commentaires HTML | Retirés. |
+| Tableau sans ligne d'en-tête | La première ligne sert d'en-tête. |
 
 ## Langue de l'éditeur
 

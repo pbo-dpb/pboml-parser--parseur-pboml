@@ -68,7 +68,7 @@ Le code est organisé en trois couches :
 | `src/components/Editor/` | Structure de l'éditeur, onglets, champs de saisie, éditeur de DataTable, importateur de structure, aperçus. |
 | `src/editors/` | `SliceEditor` (le cadre affiché autour de chaque tranche en mode édition) et un éditeur par type de tranche. |
 | `src/MarkdownDriver.js` | Convertit le Markdown en HTML (marked + KaTeX + DOMPurify + fonctions de rappel de la page hôte). |
-| `src/HtmlMarkdownConverter.js` | Convertit le HTML en Markdown (Turndown). Utilisé pour importer des documents Word. |
+| `src/HtmlMarkdownConverter.js` | Convertit le HTML en Markdown (Turndown) et nettoie la mise en forme de Word. Utilisé quand du HTML est collé dans un champ Markdown et pour importer des documents Word. |
 | `src/Callbacks.js` | Fonctions facultatives que la page hôte peut définir dans `document.pbomlCallbacks`. |
 | `src/editor-strings.js`, `src/renderer-strings.js` | Textes de l'interface en anglais et en français. |
 | `tests/` | Suites Vitest (lancées avec Vite+) et exemples YAML. |

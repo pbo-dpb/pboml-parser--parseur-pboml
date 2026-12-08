@@ -68,7 +68,7 @@ The codebase is organized around three layers:
 | `src/components/Editor/` | The editor shell, tabs, inputs, DataTable editor, structure importer, previews. |
 | `src/editors/` | `SliceEditor` (the frame around every slice in edit mode) and one editor per slice type. |
 | `src/MarkdownDriver.js` | Turns Markdown into HTML (marked + KaTeX + DOMPurify + host callbacks). |
-| `src/HtmlMarkdownConverter.js` | Turns HTML into Markdown (Turndown). Used when importing Word documents. |
+| `src/HtmlMarkdownConverter.js` | Turns HTML into Markdown (Turndown) and cleans up Word formatting. Used when HTML is pasted into a Markdown field and when importing Word documents. |
 | `src/Callbacks.js` | Optional hooks the host page can define on `document.pbomlCallbacks`. |
 | `src/editor-strings.js`, `src/renderer-strings.js` | EN/FR user interface strings. |
 | `tests/` | Vitest suites (run through Vite+) and YAML samples. |

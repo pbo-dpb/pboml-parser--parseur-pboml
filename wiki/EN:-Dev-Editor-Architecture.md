@@ -142,10 +142,34 @@ For Word files, `StructureImporterDocxPicker.vue` also removes everything before
 | Component | Purpose |
 |:-|:-|
 | `BilingualInput.vue` | EN + FR text fields bound to an `{en, fr}` object (optional `inputSize: "lg"` for textareas). |
-| `MarkdownTextarea.vue` / `MarkdownInput.vue` | Markdown text input (with a paste-as-plain-text helper). |
+| `MarkdownTextarea.vue` / `MarkdownInput.vue` | Markdown text input. Converts pasted HTML (see [below](#pasting-into-markdown-fields)) and has a paste-as-plain-text button. |
 | `BigRadioInput.vue`, `RadioInput.vue`, `SelectInput.vue`, `CheckboxInput.vue`, `NumberInput.vue`, `SingleInput.vue` | Generic form controls. |
 | `BibtexTextarea.vue` | BibTeX input for annotations. |
 | `ChoiceRenderer.js` | Renders `slice.choices` as a radio group of live previews. Selecting one copies its keys onto the slice. |
+
+### Pasting into Markdown fields
+
+`MarkdownTextarea.vue` handles paste events itself:
+
+- **HTML on the clipboard** (Word, web pages) → converted with `HtmlMarkdownConverter`, then inserted at the cursor.
+- **Plain text only** → inserted as written, with no conversion (line breaks and characters like `*`, `_`, `<` are kept).
+- **Paste-as-plain-text button** → reads `text/plain` from the clipboard and inserts it as written.
+
+The pasted content is trimmed (leading and trailing spaces and line breaks) in all three cases.
+
+`HtmlMarkdownConverter` (also used by the Word importer) applies these rules after Turndown:
+
+| Input | Result |
+|:-|:-|
+| `<sup>`, `<sub>`, or a `<span>` with `vertical-align: super/sub` | Kept as raw `<sup>…</sup>` / `<sub>…</sub>` (rendered by marked, allowed by DOMPurify). Not applied inside internal links (`href="#…"`), so footnote references still work. |
+| Non-breaking space (`U+00A0`) | Kept as is (amounts like `650 $`, French punctuation). |
+| A run of spaces mixing non-breaking and regular spaces (e.g. Word's `&nbsp; `) | Merged into one space: a **regular** space after `.`, `!` or `?` (optionally followed by a closing quote or bracket), a **non-breaking** space elsewhere. Runs at the start or end of a line are left alone. |
+| Word bullets at the start of a line (`·`, `•`, `×`, `o`, `§`, Wingdings) followed by spaces | Markdown list items (`o` or `§` followed by non-breaking spaces → 2nd or 3rd level). A `×` elsewhere in the text is kept. |
+| `$` | Escaped as `\$` (KaTeX uses `$$`). |
+| Footnote links (`[\[1\]](#_ftn1)`) | Replaced with the `[^🟠]` placeholder. |
+| Everything after a horizontal rule at the end | Removed (Word's pasted footnote list). |
+| HTML comments | Removed. |
+| Table without a header row | First row used as the header. |
 
 ## Localization of the editor
 
