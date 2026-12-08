@@ -10,6 +10,40 @@ export default class HtmlMarkdownConverter {
         });
         turndownService.use(gfmTables);
 
+        // Clipboard HTML from Word / LibreOffice is a whole document: its
+        // <head> holds a <style> block whose CSS would otherwise be pasted as
+        // text.
+        turndownService.remove(["head", "style", "script", "title", "meta"]);
+
+        // Compact list items: "- Item" / "1. Item" on consecutive lines.
+        // Turndown's default pads the marker to 4 characters, and Word /
+        // LibreOffice wrap each item in a <p>, which made a "loose" list with
+        // blank, indented lines between items.
+        turndownService.addRule("compactListItem", {
+            filter: "li",
+            replacement: (content, node, options) => {
+                const parent = node.parentNode;
+                let prefix = options.bulletListMarker + " ";
+                if (parent && parent.nodeName === "OL") {
+                    const start = parseInt(parent.getAttribute("start"), 10);
+                    const index = Array.prototype.indexOf.call(
+                        parent.children,
+                        node,
+                    );
+                    prefix = (isNaN(start) ? 1 : start) + index + ". ";
+                }
+                const indent = " ".repeat(prefix.length);
+                content = content
+                    .replace(/^\n+/, "")
+                    .replace(/\s+$/, "")
+                    .replace(/\n[ \t]*(\n[ \t]*)+/g, "\n")
+                    .replace(/\n/g, "\n" + indent);
+                return (
+                    prefix + content + (node.nextElementSibling ? "\n" : "")
+                );
+            },
+        });
+
         const defaultEscape = turndownService.escape.bind(turndownService);
 
         turndownService.escape = (text) =>
@@ -97,6 +131,16 @@ export default class HtmlMarkdownConverter {
                 const endsSentence = /[.!?]["'”’»)\]]*$/.test(textBefore);
                 return before + (endsSentence ? " " : "\u00a0");
             },
+        );
+
+        // A paragraph typed as "- Item" (not a real list) is escaped by
+        // Turndown ("\- Item"). Turn it back into a list item, whatever mix of
+        // spaces / non-breaking spaces follows the marker. Runs after the
+        // space merging above, which would otherwise glue the marker to the
+        // text with a non-breaking space.
+        markdown = markdown.replace(
+            /^([ \t]*)\\([-*+])[  \t]+/gm,
+            "$1$2 ",
         );
 
         // Remove all pasted references.

@@ -31,7 +31,56 @@ describe("HtmlMarkdownConverter", () => {
         const md = converter.convert(
             "<h2>Title</h2><ul><li>One</li><li><em>Two</em></li></ul>",
         );
-        expect(md).toBe("## Title\n\n-   One\n-   *Two*");
+        expect(md).toBe("## Title\n\n- One\n- *Two*");
+    });
+
+    it("drops the <head> and <style> of a pasted Word / LibreOffice document", () => {
+        const md = converter.convert(
+            '<html><head><meta name="generator" content="LibreOffice"><title>Doc</title>' +
+                "<style>@page { margin: 2cm } p.western { font-size: 12pt }</style></head>" +
+                '<body><p class="western">Body text.</p></body></html>',
+        );
+        expect(md).toBe("Body text.");
+    });
+
+    it("drops <style> blocks inside the body", () => {
+        expect(
+            converter.convert("<style>p { color: red }</style><p>Text</p>"),
+        ).toBe("Text");
+    });
+
+    it("writes compact lists when each item wraps a paragraph (Word / LibreOffice)", () => {
+        const md = converter.convert(
+            "<p>Intro.</p>\n<ul>\n<li><p>First.</p></li>\n<li><p>Second.</p></li>\n</ul>\n<p>After.</p>",
+        );
+        expect(md).toBe("Intro.\n\n- First.\n- Second.\n\nAfter.");
+    });
+
+    it("writes compact numbered lists, honouring the start attribute", () => {
+        expect(
+            converter.convert('<ol start="3"><li><p>a</p></li><li><p>b</p></li></ol>'),
+        ).toBe("3. a\n4. b");
+    });
+
+    it("indents nested lists under their parent item", () => {
+        expect(
+            converter.convert(
+                "<ol><li>Top<ul><li>Child one</li><li>Child two</li></ul></li><li>Next</li></ol>",
+            ),
+        ).toBe("1. Top\n   - Child one\n   - Child two\n2. Next");
+    });
+
+    it("turns paragraphs typed with a leading dash into list items", () => {
+        expect(
+            converter.convert(
+                "<p>List:</p><p>-&nbsp; Item 1</p><p>- Item 2</p><p>* Item 3</p><p>+ Item 4</p>",
+            ),
+        ).toBe("List:\n\n- Item 1\n\n- Item 2\n\n* Item 3\n\n+ Item 4");
+    });
+
+    it("keeps escapes for dashes that are not list markers", () => {
+        expect(converter.convert("<p>-5% change</p>")).toBe("\\-5% change");
+        expect(converter.convert("<p>A - B</p>")).toBe("A - B");
     });
 
     it("converts links", () => {

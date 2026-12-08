@@ -157,7 +157,14 @@ For Word files, `StructureImporterDocxPicker.vue` also removes everything before
 
 The pasted content is trimmed (leading and trailing spaces and line breaks) in all three cases.
 
-`HtmlMarkdownConverter` (also used by the Word importer) applies these rules after Turndown:
+`HtmlMarkdownConverter` (also used by the Word importer) configures Turndown as follows:
+
+| Input | Result |
+|:-|:-|
+| `<head>`, `<style>`, `<script>`, `<title>`, `<meta>` | Removed with their content. Word and LibreOffice put a whole HTML document on the clipboard; without this, the CSS of its `<style>` block was pasted as text. Word wraps its CSS in an HTML comment (`<style><!-- … --></style>`), so the "HTML comments" rule below used to remove it by accident; LibreOffice writes plain CSS with no comment, so it leaked into the field. This rule covers both. |
+| List items (`<li>`), including Word / LibreOffice items that wrap a `<p>` | Compact list: `- Item` (or `1. Item`, numbered from the `<ol start>` attribute) on consecutive lines, with one space after the marker and no blank lines between items. Several paragraphs in one item are joined on consecutive lines. Nested lists are indented by the width of the parent marker (2 spaces under `- `, 3 under `1. `). Turndown's default was `-   Item` with blank, indented lines between items. |
+
+It then applies these rules to Turndown's output:
 
 | Input | Result |
 |:-|:-|
@@ -166,10 +173,13 @@ The pasted content is trimmed (leading and trailing spaces and line breaks) in a
 | A run of spaces mixing non-breaking and regular spaces (e.g. Word's `&nbsp; `) | Merged into one space: a **regular** space after `.`, `!` or `?` (optionally followed by a closing quote or bracket), a **non-breaking** space elsewhere. Runs at the start or end of a line are left alone. |
 | Word bullets at the start of a line (`·`, `•`, `×`, `o`, `§`, Wingdings) followed by spaces | Markdown list items (`o` or `§` followed by non-breaking spaces → 2nd or 3rd level). A `×` elsewhere in the text is kept. |
 | `$` | Escaped as `\$` (KaTeX uses `$$`). |
+| A paragraph typed with a leading `- `, `* ` or `+ ` (not a real Word list) | Turndown escapes the marker (`\- Item`). The backslash is removed and the spaces after the marker (regular or non-breaking, any count) become a single space, so the line renders as a list item. Runs after the space merging above. Markers not followed by a space keep their escape (`\-5%`). |
 | Footnote links (`[\[1\]](#_ftn1)`) | Replaced with the `[^🟠]` placeholder. |
 | Everything after a horizontal rule at the end | Removed (Word's pasted footnote list). |
 | HTML comments | Removed. |
 | Table without a header row | First row used as the header. |
+
+Known limitation: code editors such as VS Code also put HTML on the clipboard, with one `<div>` per line. Markdown copied from them is converted like any other HTML, so each line becomes a paragraph and list items are separated by blank lines (still a valid list). Use the paste-as-plain-text button to keep the text exactly as written.
 
 ## Localization of the editor
 

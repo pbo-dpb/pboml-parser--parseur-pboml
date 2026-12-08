@@ -157,7 +157,14 @@ Pour les fichiers Word, `StructureImporterDocxPicker.vue` supprime aussi tout ce
 
 Dans les trois cas, les espaces et sauts de ligne au début et à la fin du contenu collé sont retirés.
 
-`HtmlMarkdownConverter` (aussi utilisé par l'importateur Word) applique ces règles après Turndown :
+`HtmlMarkdownConverter` (aussi utilisé par l'importateur Word) configure Turndown ainsi :
+
+| Entrée | Résultat |
+|:-|:-|
+| `<head>`, `<style>`, `<script>`, `<title>`, `<meta>` | Retirés avec leur contenu. Word et LibreOffice placent un document HTML complet dans le presse-papiers ; sans cette règle, le CSS de son bloc `<style>` était collé comme du texte. Word place son CSS dans un commentaire HTML (`<style><!-- … --></style>`) : la règle « Commentaires HTML » ci-dessous le retirait donc par hasard. LibreOffice écrit du CSS ordinaire, sans commentaire : il se retrouvait dans le champ. Cette règle couvre les deux cas. |
+| Éléments de liste (`<li>`), y compris ceux de Word / LibreOffice qui contiennent un `<p>` | Liste compacte : `- Élément` (ou `1. Élément`, numéroté à partir de l'attribut `<ol start>`) sur des lignes consécutives, avec une espace après la puce et sans ligne vide entre les éléments. Plusieurs paragraphes dans un même élément sont réunis sur des lignes consécutives. Les listes imbriquées sont indentées de la largeur de la puce parente (2 espaces sous `- `, 3 sous `1. `). Par défaut, Turndown produisait `-   Élément` avec des lignes vides indentées entre les éléments. |
+
+Il applique ensuite ces règles au résultat de Turndown :
 
 | Entrée | Résultat |
 |:-|:-|
@@ -166,10 +173,13 @@ Dans les trois cas, les espaces et sauts de ligne au début et à la fin du cont
 | Suite d'espaces mêlant espaces insécables et ordinaires (p. ex. `&nbsp; ` de Word) | Fusionnée en une seule espace : une espace **ordinaire** après `.`, `!` ou `?` (suivi ou non d'un guillemet ou d'une parenthèse fermante), une espace **insécable** ailleurs. Les suites en début ou en fin de ligne ne sont pas modifiées. |
 | Puces Word en début de ligne (`·`, `•`, `×`, `o`, `§`, Wingdings) suivies d'espaces | Éléments de liste Markdown (`o` ou `§` suivi d'espaces insécables → 2e ou 3e niveau). Un `×` ailleurs dans le texte est conservé. |
 | `$` | Échappé en `\$` (KaTeX utilise `$$`). |
+| Paragraphe tapé avec `- `, `* ` ou `+ ` au début (pas une vraie liste Word) | Turndown échappe la puce (`\- Élément`). La barre oblique inverse est retirée et les espaces qui suivent la puce (ordinaires ou insécables, en nombre quelconque) deviennent une seule espace : la ligne s'affiche comme un élément de liste. S'applique après la fusion des espaces ci-dessus. Une puce qui n'est pas suivie d'une espace reste échappée (`\-5%`). |
 | Liens d'appel de note (`[\[1\]](#_ftn1)`) | Remplacés par le marqueur `[^🟠]`. |
 | Tout ce qui suit une ligne horizontale à la fin | Retiré (liste des notes collée depuis Word). |
 | Commentaires HTML | Retirés. |
 | Tableau sans ligne d'en-tête | La première ligne sert d'en-tête. |
+
+Limite connue : les éditeurs de code comme VS Code placent aussi du HTML dans le presse-papiers, avec un `<div>` par ligne. Le Markdown copié depuis ces éditeurs est donc converti comme tout autre HTML : chaque ligne devient un paragraphe et les éléments de liste sont séparés par des lignes vides (la liste reste valide). Utilisez le bouton « coller en texte brut » pour garder le texte exactement tel qu'il a été écrit.
 
 ## Langue de l'éditeur
 
