@@ -125,15 +125,22 @@ describe("MarkdownTextarea paste handling", () => {
         ]);
     });
 
-    // KNOWN BUG: plain-text clipboard content is also run through the
-    // HTML → markdown converter, which escapes characters and drops anything
-    // that looks like a tag (e.g. "<3" or "a < b > c").
-    it.fails("inserts plain text as written", async () => {
+    it("inserts plain text as written", async () => {
         const { container, emitted } = render(MarkdownTextarea, {
             props: { modelValue: "" },
         });
         await flush();
         const text = "Rate is 5 * 2 and a_b_c, a < b > c";
+        paste(container.querySelector("textarea"), { "text/plain": text });
+        expect(emitted()["update:modelValue"].at(-1)).toEqual([text]);
+    });
+
+    it("keeps line breaks in pasted plain text", async () => {
+        const { container, emitted } = render(MarkdownTextarea, {
+            props: { modelValue: "" },
+        });
+        await flush();
+        const text = "line one\nline two\n\nparagraph";
         paste(container.querySelector("textarea"), { "text/plain": text });
         expect(emitted()["update:modelValue"].at(-1)).toEqual([text]);
     });

@@ -61,12 +61,14 @@
         methods: {
             registerToPasteEvent() {
                 this.$refs.payloadArea.addEventListener("paste", (event) => {
-                    let data = event.clipboardData.getData("text/html");
-                    if (!data) {
-                        data = event.clipboardData.getData("text/plain");
+                    const html = event.clipboardData.getData("text/html");
+                    if (html) {
+                        this.sanitizeAndInsertHtml(html);
+                    } else {
+                        this.insertContent(
+                            event.clipboardData.getData("text/plain"),
+                        );
                     }
-
-                    this.sanitizeAndInsertHtml(data);
                     event.preventDefault();
                 });
             },
