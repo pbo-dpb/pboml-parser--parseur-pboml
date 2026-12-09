@@ -26,7 +26,7 @@ export default {
         };
     },
     methods: {
-        buildArrayTableForLanguage(input) {
+        buildRowsForLanguage(input) {
             // Convert Markdown to HTML
             let html = MarkdownDriver.parseGenericMarkdown(input);
 
@@ -104,8 +104,8 @@ export default {
     computed: {
         dataTable() {
             let tables = {
-                en: this.buildArrayTableForLanguage(this.rawContent.en),
-                fr: this.buildArrayTableForLanguage(this.rawContent.fr),
+                en: this.buildRowsForLanguage(this.rawContent.en),
+                fr: this.buildRowsForLanguage(this.rawContent.fr),
             };
 
             if (!Object.values(tables).filter((x) => x).length) return null;

@@ -12,7 +12,6 @@ import TableSliceHtmlRenderer from "../../src/Renderers/Html/TableSliceHtmlRende
 import KvListSliceHtmlRenderer from "../../src/Renderers/Html/KvListSliceHtmlRenderer";
 import BitmapSliceHtmlRenderer from "../../src/Renderers/Html/BitmapSliceHtmlRenderer";
 import SvgSliceHtmlRenderer from "../../src/Renderers/Html/SvgSliceHtmlRenderer";
-import ChartSliceHtmlRenderer from "../../src/Renderers/Html/ChartSliceHtmlRenderer";
 import { loadSample, mountVnode, shadowHtml, yamlDocument } from "../helpers";
 
 const docWith = (slices, prefix = null) =>
@@ -376,24 +375,6 @@ describe("SvgSliceHtmlRenderer", () => {
             "fr",
         );
         expect(container.textContent).toContain("⚠️");
-    });
-});
-
-describe("ChartSliceHtmlRenderer", () => {
-    it("uses the data table as the text version when no alts are given", async () => {
-        const doc = PBOMLDocument.initFromYaml(loadSample("charts0"));
-        const slice = doc.slices.find(
-            (s) => s.type === "chart" && !s.alts.length,
-        );
-        const renderer = new ChartSliceHtmlRenderer(slice);
-        const { container } = await mountVnode(() =>
-            renderer.renderAltsVnodes("en"),
-        );
-        const details = container.querySelector("details");
-        expect(details.querySelector("summary").textContent).toBe(
-            "Text version",
-        );
-        expect(details.querySelector("table")).not.toBeNull();
     });
 });
 

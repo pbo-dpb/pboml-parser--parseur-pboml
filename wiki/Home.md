@@ -23,7 +23,6 @@ PBOML (Parliamentary Budget Office Markup Language) is a human-readable data ser
 * [Heading Slice](./EN:-Heading-Slice)
 * [Markdown Slice](./EN:-Markdown-Slice)
 * [Table Slice](./EN:-Table-Slice)
-* [Chart Slice](./EN:-Chart-Slice)
 * [SVG Slice](./EN:-SVG-Slice)
 * [Bitmap Slice](./EN:-Bitmap-Slice)
 * [HTML Slice](./EN:-HTML-Slice)
@@ -37,7 +36,7 @@ PBOML (Parliamentary Budget Office Markup Language) is a human-readable data ser
 * [Adding a new slice type](./EN:-Dev-Adding-a-Slice-Type)
 
 ### Slice types (implementation)
-* [Heading](./EN:-Dev-Heading-Slice) • [Markdown](./EN:-Dev-Markdown-Slice) • [Table](./EN:-Dev-Table-Slice) • [Chart](./EN:-Dev-Chart-Slice) • [SVG](./EN:-Dev-SVG-Slice) • [Bitmap](./EN:-Dev-Bitmap-Slice) • [HTML](./EN:-Dev-HTML-Slice) • [KV list](./EN:-Dev-KV-Slice) • [LaTeX](./EN:-Dev-LaTeX-Slice)
+* [Heading](./EN:-Dev-Heading-Slice) • [Markdown](./EN:-Dev-Markdown-Slice) • [Table](./EN:-Dev-Table-Slice) • [SVG](./EN:-Dev-SVG-Slice) • [Bitmap](./EN:-Dev-Bitmap-Slice) • [HTML](./EN:-Dev-HTML-Slice) • [KV list](./EN:-Dev-KV-Slice) • [LaTeX](./EN:-Dev-LaTeX-Slice)
 
 ## Cheatsheet
 * [PBOML Cheatsheet for LLMs](./EN:-PBOML_Cheatsheet.md)

@@ -40,7 +40,7 @@
     import { PlusIcon } from "@heroicons/vue/16/solid";
 
     export default {
-        props: ["datatable", "showChartProperties"],
+        props: ["datatable"],
         data: function () {
             return {
                 currentVariableKey: null,

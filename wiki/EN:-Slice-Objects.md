@@ -9,13 +9,12 @@ The `slices` field contains an array of content objects (referenced to as slices
 
 ## Types of slices
 
-As of version 1.0.0, there exists **seven** different slices. Each type of slice has its own special fields, however there are certain fields that are common to all slice types. Here is a list of the different types of slices that can be found in a `pboml` document:
+As of version 1.0.0, there exists **six** different slices. Each type of slice has its own special fields, however there are certain fields that are common to all slice types. Here is a list of the different types of slices that can be found in a `pboml` document:
 
 * `markdown`
 * `heading`
 * `table`
 * `svg`
-* `chart`
 * `kvlist`
 * `bitmap`
 
@@ -111,7 +110,6 @@ As of version 1.0.0, `pboml` documents currently support the following values fo
 |`heading`|Heading slice
 |`table`| Table slice
 |`svg`| SVG slice
-|`chart`| Chart slice
 |`kvlist`| Key-Value pair slice
 |`bitmap`| Bitmap slice
 
@@ -268,7 +266,7 @@ content:
 
 ### `referenced_as`
 
-The `referenced_as` field is optional. It can be used to define a string which will define a slice. It is usually used in `svg`, `tables`. `chart` and `bitmap` slices. The `referenced_as` field contains a Localized String Object. Each String Objects is represented in the supported languages (see [Supported Languages](./EN:-Supported-Languages)).
+The `referenced_as` field is optional. It can be used to define a string which will define a slice. It is usually used in `svg`, `table` and `bitmap` slices. The `referenced_as` field contains a Localized String Object. Each String Objects is represented in the supported languages (see [Supported Languages](./EN:-Supported-Languages)).
 
 #### Example - `referenced_as` field
 

@@ -22,9 +22,10 @@ export default class DataTable {
         this.variables = variables;
 
         const content = payload?.content ?? [];
+        const variableKeys = Object.keys(variables);
         this.content = (Symbol.iterator in content ? content : []).map(
             (entry) => {
-                return new DataTableEntry(entry);
+                return new DataTableEntry(entry, variableKeys);
             },
         );
 
@@ -52,24 +53,6 @@ export default class DataTable {
 
     get bodyRowsCount() {
         return this.content.length;
-    }
-
-    get descriptiveVariableKeyPair() {
-        let vK = null;
-        let vV = null;
-        Object.entries(this.variables).forEach((entry) => {
-            const [key, value] = entry;
-            if (!vK && value.is_descriptive) {
-                vK = key;
-                vV = value;
-            }
-        });
-        return [vK, vV];
-    }
-
-    get descriptiveVariableKey() {
-        const [key] = this.descriptiveVariableKeyPair;
-        return key;
     }
 
     deleteVariableWithKey(variableKey) {

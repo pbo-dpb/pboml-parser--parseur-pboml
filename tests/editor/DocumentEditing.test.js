@@ -18,7 +18,6 @@ import HeadingSlice from "../../src/models/contents/HeadingSlice";
 import TableSlice from "../../src/models/contents/TableSlice";
 import SvgSlice from "../../src/models/contents/SvgSlice";
 import KvListSlice from "../../src/models/contents/KvListSlice";
-import ChartSlice from "../../src/models/contents/ChartSlice";
 import BitmapSlice from "../../src/models/contents/BitmapSlice";
 import LaTeXSlice from "../../src/models/contents/LaTeXSlice";
 import HtmlSlice from "../../src/models/contents/HtmlSlice";
@@ -62,7 +61,6 @@ describe("SliceStager", () => {
         ["Table", TableSlice, "figure"],
         ["SVG Image", SvgSlice, "figure"],
         ["Key-Value list", KvListSlice, null],
-        ["Interactive Chart", ChartSlice, "figure"],
         ["Bitmap", BitmapSlice, "figure"],
         ["LaTeX", LaTeXSlice, null],
         ["HTML", HtmlSlice, "figure"],

@@ -60,7 +60,7 @@ L'argument `"html"` doit permettre d'ajouter d'autres formats de sortie (DOCX, P
 
 ### Regroupement par `referenced_as`
 
-Quand des tranches **consécutives** ont la même valeur `referenced_as` dans la langue courante (par exemple « Tableau 3 »), `Renderer.js` les place dans **un seul élément englobant**, construit à partir de la présentation de la première tranche. Seul le titre de la première tranche est affiché. C'est ainsi qu'une figure peut contenir, par exemple, un en-tête, un graphique et une note en Markdown.
+Quand des tranches **consécutives** ont la même valeur `referenced_as` dans la langue courante (par exemple « Tableau 3 »), `Renderer.js` les place dans **un seul élément englobant**, construit à partir de la présentation de la première tranche. Seul le titre de la première tranche est affiché. C'est ainsi qu'une figure peut contenir, par exemple, un en-tête, une image SVG et une note en Markdown.
 
 ## Markdown
 
@@ -96,15 +96,6 @@ Trois types de tranches affichent leur contenu dans un **Shadow DOM**, ce qui em
 
 Les trois reconstruisent leur racine fantôme (shadow root) à chaque `mounted` et `updated`.
 
-## Graphiques
-
-`ChartSliceHtmlRenderer` charge l'un de deux composants Chart.js de façon asynchrone, dans un `<Suspense>` :
-
-- `Grapher/DataTableGrapher.js` – pour les graphiques `datatable`
-- `Grapher/ArrayTableGrapher.js` – pour les anciens graphiques `arraytable`
-
-Les deux utilisent `Grapher/ChartJsMixin.js` (canevas, mode sombre, légende en bas, pas d'animation, `EquidistantColorPalette`). Détails : [Tranche graphique (développeur)](./FR:-Dev-Chart-Slice).
-
 ## Navigation, défilement et table des matières
 
 - Le contenu se trouve dans une racine fantôme, donc le défilement natif du navigateur vers une ancre `#` ne fonctionne pas. `App.ce.vue` écoute `hashchange` et `pbomlnavigate` et appelle lui-même `scrollIntoView()` (après 850 ms au premier chargement ou dans l'éditeur, après 10 ms sinon).
@@ -122,5 +113,4 @@ Les deux utilisent `Grapher/ChartJsMixin.js` (canevas, mode sombre, légende en 
 ## Particularités connues
 
 - `RendererIntersectionManager.startObservingForSlice()` ne garde jamais ses observateurs dans `this.observers`, donc `stopObserving()` ne fait rien. Les observateurs restent actifs après le démontage du composant.
-- `ChartSliceHtmlRenderer.renderAltsVnodes()` passe `language` comme troisième argument de `renderMetaVnodes(label, content, collapsible)`. Cela fonctionne uniquement parce qu'une chaîne de langue est une valeur vraie.
 - `src/Renderers/Html/HtmlSliceHtmlRenderer.js` exporte une classe nommée `SvgSliceHtmlRenderer` (erreur de copier-coller). C'est sans effet, puisque les moteurs de rendu sont trouvés par nom de fichier, mais cela peut prêter à confusion dans les traces d'erreur.

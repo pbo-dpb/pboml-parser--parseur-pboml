@@ -119,22 +119,13 @@ describe("DataTableVisualEditor", () => {
         expect(container).toBeTruthy();
     });
 
-    it("shows the 'display in chart' toggle only for charts", async () => {
-        const plainTable = await mount(DataTableVisualEditor, {
+    // The chart slice was removed (2026-12): no chart controls remain.
+    it("has no chart controls", async () => {
+        const { container, q } = await mount(DataTableVisualEditor, {
             datatable: table(),
         });
-        expect(
-            plainTable.q.queryAllByLabelText("Display in chart"),
-        ).toHaveLength(0);
-        const t = table();
-        const chart = await mount(DataTableVisualEditor, {
-            datatable: t,
-            showChartProperties: true,
-        });
-        const toggle = chart.q.getAllByLabelText("Display in chart")[0];
-        expect(toggle.getAttribute("aria-pressed")).toBe("true");
-        await fireEvent.click(toggle);
-        expect(t.content[0].skip_chart).toBe(true);
+        expect(q.queryAllByLabelText("Display in chart")).toHaveLength(0);
+        expect(container.textContent).not.toMatch(/chart/i);
     });
 });
 
@@ -192,18 +183,6 @@ describe("DataTableVariablesEditor", () => {
         expect(t.content[0]).not.toHaveProperty("cost");
     });
 
-    // KNOWN BUG: the template does not pass showChartProperties down to
-    // DataTableVariableEditor, so the "Drawn as…" (bar/line/scatter) choice
-    // never appears, even for chart slices.
-    it.fails("shows the chart type choice for chart slices", async () => {
-        const { q } = await mount(DataTableVariablesEditor, {
-            datatable: table(),
-            showChartProperties: true,
-        });
-        await fireEvent.click(q.getAllByRole("button")[1]); // cost
-        expect(q.getByLabelText("Drawn as...")).toBeTruthy();
-    });
-
     // KNOWN BUG (accessibility): the variable list items are
     // <div role="button"> without tabindex, so keyboard users can't select
     // a variable.
@@ -259,19 +238,12 @@ describe("DataTableVariableEditor", () => {
         expect(v.group.en).toBe("Spending");
     });
 
-    it("shows the indentation level for tables and the chart type for charts", async () => {
-        const forTable = await mountVar(variable());
-        expect(forTable.q.getByLabelText("Indentation level")).toBeTruthy();
-        expect(forTable.q.queryByLabelText("Drawn as...")).toBeNull();
-
-        const v = variable();
-        const forChart = await mountVar(v, { showChartProperties: true });
-        await fireEvent.update(
-            forChart.q.getByLabelText("Drawn as..."),
-            "line",
-        );
-        expect(v.chart_type).toBe("line");
-        expect(forChart.q.queryByLabelText("Indentation level")).toBeNull();
+    it("shows the indentation level and no chart settings", async () => {
+        const { q } = await mountVar(variable());
+        expect(q.getByLabelText("Indentation level")).toBeTruthy();
+        expect(q.queryByLabelText("Drawn as...")).toBeNull();
+        expect(q.queryByLabelText("Hide from chart")).toBeNull();
+        expect(q.queryByText("Tension")).toBeNull();
     });
 
     it("stores the indentation level as a number", async () => {
@@ -279,16 +251,6 @@ describe("DataTableVariableEditor", () => {
         const { q } = await mountVar(v);
         await fireEvent.update(q.getByLabelText("Indentation level"), "2");
         expect(v.level).toBe(2);
-    });
-
-    // KNOWN BUG (accessibility): the "Hide from chart" button is marked
-    // pressed when the variable is *shown* (aria-pressed = !skip_chart).
-    it.fails("marks 'Hide from chart' as pressed only when the variable is hidden", async () => {
-        const v = variable({ type: "number", skip_chart: false });
-        const { q } = await mountVar(v);
-        expect(
-            q.getByLabelText("Hide from chart").getAttribute("aria-pressed"),
-        ).toBe("false");
     });
 });
 

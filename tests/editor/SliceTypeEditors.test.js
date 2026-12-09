@@ -10,11 +10,9 @@ import SvgSliceEditor from "../../src/editors/SvgSliceEditor";
 import KvSliceEditor from "../../src/editors/KvSliceEditor";
 import BitmapSliceEditor from "../../src/editors/BitmapSliceEditor";
 import TableSliceEditor from "../../src/editors/TableSliceEditor";
-import ChartSliceEditor from "../../src/editors/ChartSliceEditor";
 import SliceMetaEditor from "../../src/editors/SliceMetaEditor";
 import SliceMetasEditor from "../../src/editors/SliceMetasEditor";
 import PBOMLDocument from "../../src/models/PBOMLDocument";
-vi.mock("chart.js/auto", () => import("../helpers/chartjs-stub.js"));
 import { flush, loadSample, yamlDocument, waitUntil } from "../helpers";
 
 /** Builds a reactive slice through PBOMLDocument, like the editor does. */
@@ -78,18 +76,6 @@ describe("Read-only slices", () => {
         expect(container.textContent).toContain("Body EN");
         expect(container.textContent).toContain("Body FR");
         expect(container.querySelector("input, textarea")).toBeNull();
-    });
-
-    // KNOWN BUG: in the read-only (and arraytable) branch, render() returns
-    // a function instead of a vnode. Vue prints it as text, so authors see
-    // the JavaScript source of the function instead of the chart.
-    it.fails("ChartSliceEditor shows a read-only chart's preview", async () => {
-        const doc = PBOMLDocument.initFromYaml(loadSample("charts0"));
-        const chart = reactive(doc.slices.find((s) => s.type === "chart"));
-        chart.readonly = true;
-        const { container } = await mountEditor(ChartSliceEditor, chart);
-        expect(container.textContent).not.toContain("=>");
-        expect(container.querySelectorAll("section")).toHaveLength(2);
     });
 });
 
@@ -379,26 +365,12 @@ describe("BitmapSliceEditor", () => {
     });
 });
 
-describe("TableSliceEditor and ChartSliceEditor", () => {
+describe("TableSliceEditor", () => {
     it("TableSliceEditor shows the data table editor", async () => {
         const doc = PBOMLDocument.initFromYaml(loadSample("leg0"));
         const table = reactive(doc.slices.find((s) => s.type === "table"));
         const { q } = await mountEditor(TableSliceEditor, table);
         expect(q.getByRole("tab", { name: /Tabular data/ })).toBeTruthy();
-    });
-
-    it("ChartSliceEditor shows EN/FR previews and the data table editor with chart options", async () => {
-        const doc = PBOMLDocument.initFromYaml(loadSample("charts0"));
-        const chart = reactive(doc.slices.find((s) => s.type === "chart"));
-        const { container, q } = await mountEditor(ChartSliceEditor, chart);
-        expect(container.querySelectorAll("section")).toHaveLength(2);
-        expect(q.getByRole("tab", { name: /Tabular data/ })).toBeTruthy();
-        // Chart-only toggles ("skip in chart") appear in the visual editor.
-        expect(
-            container.querySelector(
-                '[aria-pressed][title*="hart"], [aria-pressed][aria-label*="hart"]',
-            ),
-        ).not.toBeNull();
     });
 });
 

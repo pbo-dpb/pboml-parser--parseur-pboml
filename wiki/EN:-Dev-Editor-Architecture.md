@@ -53,7 +53,7 @@ The ⊕ button between slices opens a `<dialog>` with one button per slice type.
 
 1. "Advanced" types (**Bitmap, LaTeX, HTML**) ask for confirmation first (`advanced_slice_warning`).
 2. `new SliceClass({})` is created with `id = crypto.randomUUID()` and `state._unlocked = true`.
-3. Bitmap, SVG, Table, HTML and Chart slices get `presentation = "figure"`.
+3. Bitmap, SVG, Table and HTML slices get `presentation = "figure"`.
 4. `new` is emitted, and `EditorSlices` calls `pbomlDocument.addSlice(slice, index)`.
 
 ### 2. The frame – `editors/SliceEditor.js`

@@ -23,8 +23,6 @@
         "@twind/preset-tailwind": "^1.1.4",
         "@twind/preset-typography": "^1.0.7",
         "buffer": "^6.0.3",
-        "chart.js": "^4.6.1",
-        "color": "^5.0.3",
         "deep-equal": "^2.2.3",
         "dompurify": "^3.5.0",
         "joplin-turndown-plugin-gfm": "^1.0.12",

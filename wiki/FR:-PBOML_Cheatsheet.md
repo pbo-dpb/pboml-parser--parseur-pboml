@@ -110,22 +110,7 @@ Sous le champ racine `slices`. Tableau ordonné de blocs de contenu.
       <svg><circle cx="50" cy="50" r="40" fill="red" /></svg>
 ```
 
-#### 4.2.5. `chart`
-- `type: "chart"` (Obligatoire)
-- Nécessite l'un des deux :
-    - `datatable` : (Objet) Structure similaire à `table` (variables + contenu), avec ajouts pour graphiques.
-        - `variables` : (Obligatoire) Objet. Définit les séries.
-        - `content` : (Obligatoire) Objet. Points de données.
-        - `state` : (Optionnel) Objet.
-    - `arraytable` : (Objet) Structure simplifiée par tableau. (Voir doc complète.)
-```yaml
-- type: chart
-  datatable: # Simplifié
-    variables: { /* définitions des séries */ }
-    content: { /* points de données */ }
-```
-
-#### 4.2.6. `kvlist` (Liste clé-valeur)
+#### 4.2.5. `kvlist` (Liste clé-valeur)
 - `type: "kvlist"` (Obligatoire)
 - `prototype` : (Obligatoire) Objet. Définit la structure des clés/valeurs.
     - `key` : `{ type: "markdown", label: ObjetChaîneLocalisée }` (Obligatoire)
@@ -142,7 +127,7 @@ Sous le champ racine `slices`. Tableau ordonné de blocs de contenu.
       value: { content: { en: "DPB" } }
 ```
 
-#### 4.2.7. `bitmap`
+#### 4.2.6. `bitmap`
 - `type: "bitmap"` (Obligatoire)
 - `content` : (Obligatoire) Objet chaîne localisée. Liens vers les images principales.
 - `thumbnails` : (Obligatoire) Objet miniature localisé. Liens vers les miniatures.
@@ -156,7 +141,7 @@ Sous le champ racine `slices`. Tableau ordonné de blocs de contenu.
       sm_1x_webp: "thumb_en_sm.webp"
 ```
 
-#### 4.2.8. `html`
+#### 4.2.7. `html`
 - `type: "html"` (Obligatoire)
 - `content` : (Obligatoire) Objet chaîne localisée. HTML brut.
 - `remove_default_styles` : (Optionnel) Booléen.

@@ -17,7 +17,6 @@ import StructureTree from "../../src/components/Editor/StructureEditor/Structure
 import StructureTreeSlice from "../../src/components/Editor/StructureEditor/StructureTree/StructureTreeSlice.vue";
 import PBOMLDocument from "../../src/models/PBOMLDocument";
 import editorStrings from "../../src/editor-strings";
-vi.mock("chart.js/auto", () => import("../helpers/chartjs-stub.js"));
 import { flush, loadSample, yamlDocument, waitUntil } from "../helpers";
 
 const md = (en, extra = {}) => ({
@@ -273,27 +272,6 @@ describe("Editor.vue", () => {
         expect(listener.mock.calls.at(-1)[0].detail.pbomlDocument).toContain(
             "Changed",
         );
-    });
-
-    // KNOWN BUG: the update event serializes the document, which throws for
-    // documents with a chart (ChartSlice.toArray), so the host page never
-    // hears about changes in those documents.
-    it.fails("tells the host page about changes in a document with a chart", async () => {
-        const listener = vi.fn();
-        document.addEventListener("pboml-editor-document-updated", listener);
-        const doc = reactive(PBOMLDocument.initFromYaml(loadSample("charts0")));
-        // Route the watcher's error to Vue's handler instead of an unhandled
-        // rejection, so it doesn't break other tests.
-        const errorHandler = vi.fn();
-        render(Editor, {
-            props: { pbomlDocument: doc },
-            global: { config: { errorHandler } },
-        });
-        await flush(10);
-        doc.slices[0].label.en = "Changed";
-        await flush();
-        document.removeEventListener("pboml-editor-document-updated", listener);
-        expect(listener).toHaveBeenCalled();
     });
 });
 

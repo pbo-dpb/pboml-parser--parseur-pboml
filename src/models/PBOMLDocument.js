@@ -9,7 +9,6 @@ import Annotation from "./Annotation";
 
 // Slices
 import BitmapSlice from "./contents/BitmapSlice";
-import ChartSlice from "./contents/ChartSlice";
 import HeadingSlice from "./contents/HeadingSlice";
 import HtmlSlice from "./contents/HtmlSlice";
 import KvListSlice from "./contents/KvListSlice";
@@ -81,30 +80,26 @@ export default class PBOMLDocument {
             throw new Error(PBOMLDocumentErrors.slicesIsNotArrayOrObject);
         }
 
-        let counter = 0;
-
+        // Slices of an unknown type (for example the removed `chart` type) are
+        // skipped. Numbering happens after skipping them: deleteSlice() and
+        // moveSlice() use `sequence - 1` as the index in this.slices, so the
+        // sequence must not have gaps.
         this.slices = this.slices
             .map((element) => {
-                let slice = PBOMLDocument.provisionSliceFromPayload(element);
-
-                counter++;
-
-                if (slice) {
-                    slice.state.sequence = counter;
-                    slice.state.prefix = prefix;
-
-                    if (counter === 1) {
-                        slice.state.canMoveUp = false;
-                    }
-
-                    if (counter === mainDocument.slices.length) {
-                        slice.state.canMoveDown = false;
-                    }
-
-                    return slice;
+                const slice = PBOMLDocument.provisionSliceFromPayload(element);
+                if (!slice) {
+                    console.warn(
+                        `PBOML: skipped a slice of unknown type "${element?.type}".`,
+                    );
                 }
+                return slice;
             })
             .filter((n) => n);
+
+        this.slices.forEach((slice) => {
+            slice.state.prefix = prefix;
+        });
+        this.resetSlicesMoveability();
 
         // annotations
         const annotations = mainDocument.annotations;
@@ -155,8 +150,6 @@ export default class PBOMLDocument {
         switch (sliceType) {
             case "bitmap":
                 return new BitmapSlice(element);
-            case "chart":
-                return new ChartSlice(element);
             case "heading":
                 return new HeadingSlice(element);
             case "html":

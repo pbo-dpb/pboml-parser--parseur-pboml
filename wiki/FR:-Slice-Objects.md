@@ -9,13 +9,12 @@ Le champ `slices` contient un tableau d'objets de contenu (appelés tranches) qu
 
 ## Types de tranches
 
-Depuis la version 1.0.0, il existe **sept** types de tranches différents. Chaque type de tranche a ses propres champs spéciaux, mais certains champs sont communs à tous les types de tranches. Voici la liste des différents types de tranches pouvant être trouvés dans un document `pboml` :
+Depuis la version 1.0.0, il existe **six** types de tranches différents. Chaque type de tranche a ses propres champs spéciaux, mais certains champs sont communs à tous les types de tranches. Voici la liste des différents types de tranches pouvant être trouvés dans un document `pboml` :
 
 * `markdown`
 * `heading`
 * `table`
 * `svg`
-* `chart`
 * `kvlist`
 * `bitmap`
 

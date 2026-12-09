@@ -71,7 +71,6 @@ These cases are covered by `tests/models/PBOMLDocument.test.js` using the sample
 static provisionSliceFromPayload(element) {
   switch (element.type) {
     case "bitmap":   return new BitmapSlice(element);
-    case "chart":    return new ChartSlice(element);
     case "heading":  return new HeadingSlice(element);
     case "html":     return new HtmlSlice(element);
     case "kvlist":   return new KvListSlice(element);
@@ -83,7 +82,7 @@ static provisionSliceFromPayload(element) {
 }
 ```
 
-After building a slice, the document sets `state.sequence` (1-based position), `state.prefix`, `state.canMoveUp` and `state.canMoveDown`.
+A slice with an unknown `type` gets `undefined`: the constructor skips it with a `console.warn` and it is not saved back. Once unknown slices are skipped, the document sets `state.prefix` on every slice and calls `resetSlicesMoveability()`, which sets `state.sequence` (1-based position), `state.canMoveUp` and `state.canMoveDown`. Numbering after skipping matters: `deleteSlice()` and `moveSlice()` use `sequence - 1` as the index in `slices`, so the sequence must not have gaps.
 
 ### Structural operations (used by the editor)
 
@@ -158,7 +157,7 @@ See also: [Rendering pipeline → Annotations](./EN:-Dev-Rendering-Pipeline#anno
 
 The editor relies on `toArray()` → `provisionSliceFromPayload()` round trips (for example in `duplicateSlice`). Known gaps:
 
-- **Chart slices**: `ChartSlice.toArray()` puts the `DataTable` **instance** in the output instead of `datatable.toArray()`. `js-yaml` then dumps all of its own properties, including runtime ones (`state.caption`, each variable's `key`, default values). See [Chart Slice (developer)](./EN:-Dev-Chart-Slice#known-quirks-and-limitations).
+- **Slices of unknown type** are skipped when loading, so they are not saved back.
 - **Main document keys** other than `pboml`, `document`, `slices` and `annotations` are dropped.
 - **Unknown `document.*` keys** are dropped (only `id`, `release_date`, `title`, `type`, `copyright` and `user_data` are kept). For example, `document.form` in the test samples does not survive a round trip.
 - `type` in `document` is always serialized as `{en, fr}`, even if it was missing.

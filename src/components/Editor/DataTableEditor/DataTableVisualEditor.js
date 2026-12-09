@@ -6,14 +6,13 @@ import TinyButton from "../TinyButton.vue";
 import editorStrings from "../../../editor-strings";
 import {
     ArrowRightCircleIcon,
-    ChartBarIcon,
     StarIcon,
     TrashIcon,
 } from "@heroicons/vue/20/solid";
 import DataTableEntry from "../../../models/contents/DataTable/DataTableEntry";
 
 export default {
-    props: ["datatable", "showChartProperties"],
+    props: ["datatable"],
     methods: {
         addValue() {
             this.datatable.content.push(new DataTableEntry());
@@ -44,25 +43,6 @@ export default {
                                 },
                                 () => [h(TrashIcon, { class: "h-4 w-4" })],
                             ),
-
-                            this.showChartProperties
-                                ? h(
-                                      TinyButton,
-                                      {
-                                          "aria-pressed": !ct.skip_chart,
-                                          "aria-label":
-                                              strings.data_table_entry_editor_var_skip_chart,
-                                          title: strings.data_table_entry_editor_var_skip_chart,
-                                          onClick: () =>
-                                              (this.datatable.content[
-                                                  index
-                                              ].skip_chart = !ct.skip_chart),
-                                      },
-                                      () => [
-                                          h(ChartBarIcon, { class: "h-4 w-4" }),
-                                      ],
-                                  )
-                                : null,
 
                             h(
                                 TinyButton,

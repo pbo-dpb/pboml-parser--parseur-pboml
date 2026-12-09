@@ -53,7 +53,7 @@ Le bouton ⊕ placé entre les tranches ouvre un `<dialog>` avec un bouton par t
 
 1. Les types « avancés » (**Bitmap, LaTeX, HTML**) demandent d'abord une confirmation (`advanced_slice_warning`).
 2. `new SliceClass({})` est créé avec `id = crypto.randomUUID()` et `state._unlocked = true`.
-3. Les tranches Bitmap, SVG, Tableau, HTML et Graphique reçoivent `presentation = "figure"`.
+3. Les tranches Bitmap, SVG, Tableau et HTML reçoivent `presentation = "figure"`.
 4. L'événement `new` est émis, et `EditorSlices` appelle `pbomlDocument.addSlice(slice, index)`.
 
 ### 2. Le cadre – `editors/SliceEditor.js`

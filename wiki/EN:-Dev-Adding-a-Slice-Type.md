@@ -49,7 +49,7 @@ Rules:
 
 - **Always** call `super(payload)` and `super.toArray()`, so the common fields (label, presentation, metas, `_unlocked`…) keep working.
 - Normalize localized values to `{en, fr}` in the constructor.
-- Have `toArray()` return **plain data only**. Call `.toArray()` on nested models; do not put the instances themselves in the output (see the Chart slice quirk).
+- Have `toArray()` return **plain data only**. Call `.toArray()` on nested models; do not put the instances themselves in the output (`js-yaml` cannot dump class instances, so saving would fail).
 - Remove default values from the output so the YAML stays small (see `HtmlSlice.defaults`).
 
 ## 2. Factory – `src/models/PBOMLDocument.js`
@@ -71,7 +71,7 @@ export default class FooSliceHtmlRenderer extends SliceHtmlRenderer {
 
 - The **file name** must match the string returned by `rendererObjectForSliceRendererType("html")`. `Renderer.js` finds it through `import.meta.glob`.
 - Add the `pboml-prose` class to containers that hold Markdown output if annotation references (`[^id]`) should be linked inside them.
-- Load heavy dependencies with `defineAsyncComponent` so they stay out of the main bundle (see the LaTeX and Chart renderers).
+- Load heavy dependencies with `defineAsyncComponent` so they stay out of the main bundle (see the LaTeX renderer).
 - Untrusted HTML or SVG should go through DOMPurify, ideally inside a Shadow DOM (see `components/HtmlRenderer.js`).
 
 ## 4. Editor – `src/editors/FooSliceEditor.js`

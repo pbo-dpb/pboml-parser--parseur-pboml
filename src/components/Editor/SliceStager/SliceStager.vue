@@ -69,7 +69,6 @@
     import BitmapSlice from "../../../models/contents/BitmapSlice";
     import SvgSlice from "../../../models/contents/SvgSlice";
     import TableSlice from "../../../models/contents/TableSlice";
-    import ChartSlice from "../../../models/contents/ChartSlice";
     import LaTeXSlice from "../../../models/contents/LaTeXSlice";
     import HtmlSlice from "../../../models/contents/HtmlSlice";
 
@@ -139,10 +138,6 @@
                         type: KvListSlice,
                     },
                     {
-                        label: this.strings.slice_type_chart,
-                        type: ChartSlice,
-                    },
-                    {
                         label: this.strings.slice_type_bitmap,
                         type: BitmapSlice,
                         advanced: true,
@@ -176,13 +171,9 @@
 
                 // Customize the slice presentation.
                 if (
-                    [
-                        BitmapSlice,
-                        SvgSlice,
-                        TableSlice,
-                        HtmlSlice,
-                        ChartSlice,
-                    ].includes(button.type)
+                    [BitmapSlice, SvgSlice, TableSlice, HtmlSlice].includes(
+                        button.type,
+                    )
                 ) {
                     newSlice.presentation = "figure";
                 }

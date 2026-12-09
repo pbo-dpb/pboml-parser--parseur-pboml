@@ -110,22 +110,7 @@ Under root `slices` field. Ordered array of content blocks.
       <svg><circle cx="50" cy="50" r="40" fill="red" /></svg>
 ```
 
-#### 4.2.5. `chart`
-- `type: "chart"` (Required)
-- Requires one of:
-    - `datatable`: (Object) Structure similar to `table` slice's `variables` and `content`, with chart-specific enhancements.
-        - `variables`: (Required) Object. Defines data series.
-        - `content`: (Required) Object. Data points.
-        - `state`: (Optional) Object.
-    - `arraytable`: (Object) Simpler array-based data. (See full docs for details).
-```yaml
-- type: chart
-  datatable: # Simplified
-    variables: { /* series definitions */ }
-    content: { /* data points */ }
-```
-
-#### 4.2.6. `kvlist` (Key-Value List)
+#### 4.2.5. `kvlist` (Key-Value List)
 - `type: "kvlist"` (Required)
 - `prototype`: (Required) Object. Defines structure for keys/values.
     - `key`: `{ type: "markdown", label: LocalizedString }` (Required)
@@ -142,7 +127,7 @@ Under root `slices` field. Ordered array of content blocks.
       value: { content: { en: "PBO" } }
 ```
 
-#### 4.2.7. `bitmap`
+#### 4.2.6. `bitmap`
 - `type: "bitmap"` (Required)
 - `content`: (Required) Localized String Object. Links to main images.
 - `thumbnails`: (Required) Localized Thumbnail Object. Links to thumbnail images.
@@ -156,7 +141,7 @@ Under root `slices` field. Ordered array of content blocks.
       sm_1x_webp: "thumb_en_sm.webp"
 ```
 
-#### 4.2.8. `html`
+#### 4.2.7. `html`
 - `type: "html"` (Required)
 - `content`: (Required) Localized String Object. Raw HTML content.
 - `remove_default_styles`: (Optional) Boolean.

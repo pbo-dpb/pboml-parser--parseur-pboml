@@ -80,17 +80,6 @@ describe("DataTable", () => {
         expect(table.toArray().presentation_style).toBe("accounting");
     });
 
-    it("finds the first descriptive variable", () => {
-        const table = costTable();
-        expect(table.descriptiveVariableKey).toBe("year");
-        expect(table.descriptiveVariableKeyPair[1].label.en).toBe("Year");
-    });
-
-    it("returns no descriptive variable when there is none", () => {
-        const table = new DataTable({ variables: { a: {} } });
-        expect(table.descriptiveVariableKeyPair).toEqual([null, null]);
-    });
-
     it("uses one unit for the whole table when all variables share it", () => {
         expect(costTable().getWholeTableUnitForLanguage("en")).toBe(
             "$ millions",
@@ -168,17 +157,79 @@ describe("DataTable", () => {
         const again = new DataTable(table.datatable.toArray());
         expect(again.toArray()).toEqual(table.datatable.toArray());
     });
+
+    describe("tables saved with settings of the removed chart slice", () => {
+        const withChartKeys = () => ({
+            variables: {
+                year: {
+                    label: { en: "Year", fr: "Année" },
+                    is_descriptive: true,
+                },
+                cost: {
+                    label: { en: "Cost", fr: "Coût" },
+                    type: "number",
+                    skip_chart: true,
+                    chart_type: "line",
+                    tension: 0.4,
+                },
+            },
+            content: [
+                { year: "2024", cost: 10, skip_chart: true, tension: 0.4 },
+                { year: "2025", cost: 12, emphasize: true },
+            ],
+        });
+        const withoutChartKeys = () => ({
+            variables: {
+                year: {
+                    label: { en: "Year", fr: "Année" },
+                    is_descriptive: true,
+                },
+                cost: { label: { en: "Cost", fr: "Coût" }, type: "number" },
+            },
+            content: [
+                { year: "2024", cost: 10 },
+                { year: "2025", cost: 12, emphasize: true },
+            ],
+        });
+
+        it("renders exactly like the same table without them", async () => {
+            for (const language of ["en", "fr"]) {
+                const a = await mountVnode(
+                    new DataTable(withChartKeys()).renderReadonlyVnode(
+                        language,
+                    ),
+                );
+                const b = await mountVnode(
+                    new DataTable(withoutChartKeys()).renderReadonlyVnode(
+                        language,
+                    ),
+                );
+                expect(a.container.innerHTML).toBe(b.container.innerHTML);
+            }
+        });
+
+        it("saves without them", () => {
+            expect(new DataTable(withChartKeys()).toArray()).toEqual(
+                new DataTable(withoutChartKeys()).toArray(),
+            );
+        });
+
+        it("keeps row values of a column whose key is an old chart key", () => {
+            const table = new DataTable({
+                variables: { tension: { label: { en: "Tension" } } },
+                content: [{ tension: "High" }],
+            });
+            expect(table.toArray().content).toEqual([{ tension: "High" }]);
+        });
+    });
 });
 
 describe("DataTableVariable", () => {
     it("applies defaults", () => {
         const v = new DataTableVariable({}, "k");
         expect(v.type).toBe("markdown");
-        expect(v.chart_type).toBe("bar");
         expect(v.level).toBe(0);
         expect(v.presentation_style).toBe("inherit");
-        expect(v.skip_chart).toBe(false);
-        expect(v.tension).toBe(0);
         expect(v.group).toBeNull();
         expect(v.unit).toBeNull();
     });
@@ -198,10 +249,8 @@ describe("DataTableVariable", () => {
             "k",
         ).toArray();
         expect(out).not.toHaveProperty("type");
-        expect(out).not.toHaveProperty("chart_type");
         expect(out).not.toHaveProperty("level");
         expect(out).not.toHaveProperty("presentation_style");
-        expect(out).not.toHaveProperty("skip_chart");
         expect(out).not.toHaveProperty("unit");
         expect(out).not.toHaveProperty("label");
     });
@@ -210,9 +259,7 @@ describe("DataTableVariable", () => {
         const out = new DataTableVariable(
             {
                 type: "number",
-                chart_type: "line",
                 level: 2,
-                skip_chart: true,
                 emphasize: true,
                 presentation_style: "accounting",
             },
@@ -220,27 +267,29 @@ describe("DataTableVariable", () => {
         ).toArray();
         expect(out).toMatchObject({
             type: "number",
-            chart_type: "line",
             level: 2,
-            skip_chart: true,
             emphasize: true,
             presentation_style: "accounting",
         });
     });
 
-    // KNOWN BUG: `color` is never read from the payload (DataTableGrapher
-    // uses variable.color), so a custom colour is ignored and lost on save.
-    it.fails("reads and saves a custom chart colour", () => {
-        const v = new DataTableVariable({ color: "#ff0000" }, "k");
-        expect(v.color).toBe("#ff0000");
-        expect(v.toArray().color).toBe("#ff0000");
-    });
-
-    // KNOWN BUG: `tension` is read but not included in toArray().
-    it.fails("saves a non-default line tension", () => {
-        const v = new DataTableVariable({ tension: 0.4 }, "k");
-        expect(v.tension).toBe(0.4);
-        expect(v.toArray().tension).toBe(0.4);
+    // The chart slice was removed (2026-12): its per-variable settings are
+    // no longer read, so they disappear the next time a document is saved.
+    it("drops the settings of the removed chart slice", () => {
+        const v = new DataTableVariable(
+            {
+                type: "number",
+                skip_chart: true,
+                chart_type: "line",
+                tension: 0.4,
+                color: "#ff0000",
+            },
+            "k",
+        );
+        for (const key of ["skip_chart", "chart_type", "tension", "color"]) {
+            expect(v).not.toHaveProperty(key);
+            expect(v.toArray()).not.toHaveProperty(key);
+        }
     });
 
     describe("generateUniqueDataTableVariableId", () => {
@@ -269,6 +318,20 @@ describe("DataTableVariable", () => {
                 {},
             );
             expect(key).not.toBe("emphasize");
+        });
+
+        // Old documents can still have these chart keys on their rows: a new
+        // column using the same key would show those leftover values.
+        it.each([
+            ["Tension", "tension"],
+            ["skip_chart", "skip_chart"],
+        ])("avoids the old chart key for the label %s", (label, oldKey) => {
+            const key = DataTableVariable.generateUniqueDataTableVariableId(
+                label,
+                {},
+            );
+            expect(key).not.toBe(oldKey);
+            expect(key).toMatch(new RegExp(`${oldKey}$`));
         });
 
         it("always starts with a letter", () => {
@@ -377,17 +440,26 @@ describe("DataTableEntry", () => {
         expect(entry.toArray()).toEqual({ a: 1, b: { en: "x" } });
     });
 
-    it("keeps emphasize and skip_chart when set", () => {
+    it("keeps emphasize when set", () => {
+        const entry = new DataTableEntry({ a: 1, emphasize: true });
+        expect(entry.toArray()).toEqual({ a: 1, emphasize: true });
+    });
+
+    it("drops the row settings of the removed chart slice", () => {
         const entry = new DataTableEntry({
             a: 1,
-            emphasize: true,
             skip_chart: true,
+            tension: 0.4,
         });
-        expect(entry.toArray()).toEqual({
-            a: 1,
-            emphasize: true,
-            skip_chart: true,
-        });
+        expect(entry.toArray()).toEqual({ a: 1 });
+    });
+
+    it("keeps a value whose key is an old chart key when a column uses it", () => {
+        const entry = new DataTableEntry(
+            { tension: "High", skip_chart: "No" },
+            ["tension", "skip_chart"],
+        );
+        expect(entry.toArray()).toEqual({ tension: "High", skip_chart: "No" });
     });
 
     it("accepts an empty payload", () => {

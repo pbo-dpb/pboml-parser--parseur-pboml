@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// jsdom: the chart and table tests import data through DOMPurify, which
+// jsdom: the table tests import data through DOMPurify, which
 // does not work correctly under happy-dom.
 import "../helpers/lang-en.js";
 import {
@@ -21,17 +21,9 @@ import DataTableVariablesEditorVariablePreview from "../../src/components/Editor
 import PBOMLDocument from "../../src/models/PBOMLDocument";
 import DataTable from "../../src/models/contents/DataTable/DataTable";
 import DataTableVariable from "../../src/models/contents/DataTable/DataTableVariable";
-vi.mock("chart.js/auto", () => import("../helpers/chartjs-stub.js"));
 import { flush, yamlDocument, waitUntil, ASYNC_TIMEOUT } from "../helpers";
 
 beforeEach(() => {
-    // jsdom has no matchMedia or canvas; the chart code uses both on mount.
-    window.matchMedia = vi.fn(() => ({
-        matches: false,
-        addEventListener() {},
-        removeEventListener() {},
-    }));
-    HTMLCanvasElement.prototype.getContext = vi.fn(() => ({}));
     window.confirm = vi.fn(() => true);
     window.alert = vi.fn();
     HTMLDialogElement.prototype.showModal ??= function () {
@@ -203,11 +195,12 @@ describe("Each slice type's editor updates the slice", () => {
         expect(q.queryByText("Title")).toBeNull();
     });
 
-    it.each([
-        ["table", { type: "table", variables: {}, content: [] }],
-        ["chart", { type: "chart", datatable: { variables: {}, content: [] } }],
-    ])("%s: importing data replaces the slice's table", async (_, payload) => {
-        const { slice, q, container } = await editSlice(payload);
+    it("table: importing data replaces the slice's table", async () => {
+        const { slice, q, container } = await editSlice({
+            type: "table",
+            variables: {},
+            content: [],
+        });
         const importTab = await waitFor(() =>
             q.queryByRole("tab", { name: /Import/ }),
         );

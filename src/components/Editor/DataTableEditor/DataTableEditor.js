@@ -17,7 +17,6 @@ import {
 export default {
     props: {
         datatable: { type: DataTable, required: true },
-        showChartProperties: { type: Boolean, default: false },
     },
     emits: ["update:datatable"],
     data() {
@@ -109,14 +108,12 @@ export default {
                 ? h(DataTableVisualEditor, {
                       datatable: this.datatable,
                       id: visualEditorId,
-                      showChartProperties: this.showChartProperties,
                   })
                 : null,
             this.currentTab === "variables"
                 ? h(DataTableVariablesEditor, {
                       datatable: this.datatable,
                       id: variablesEditorId,
-                      showChartProperties: this.showChartProperties,
                   })
                 : null,
             this.currentTab === "display"

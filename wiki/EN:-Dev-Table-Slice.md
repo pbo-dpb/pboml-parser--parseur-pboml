@@ -15,7 +15,6 @@
 | HTML renderer | `src/Renderers/Html/TableSliceHtmlRenderer.js` (delegates to `DataTable.renderReadonlyVnode()`) |
 | Editor | `src/editors/TableSliceEditor.js` → `components/Editor/DataTableEditor/*` |
 | In the slice stager | Yes (default presentation `figure`) |
-| Shares its data model with | [Chart slice](./EN:-Dev-Chart-Slice) (`datatable` charts) |
 
 ## The key idea: a transposed table
 
@@ -50,7 +49,7 @@
 
 > 📝 The author-facing page describes each `content` object as "a row" and `group` as a multi-level **header**. In the HTML the code actually produces, entries are **columns**, and `group` creates a **row group** (a left-hand cell with `rowspan`). Keep this in mind when you compare the two pages or update the author page.
 
-For a table slice, the `DataTable` fields sit **directly on the slice** (`variables`, `content`, `presentation_style`, `entrygroups`). A chart slice puts them under a `datatable:` key.
+For a table slice, the `DataTable` fields sit **directly on the slice** (`variables`, `content`, `presentation_style`, `entrygroups`).
 
 ```js
 // TableSlice constructor
@@ -85,15 +84,16 @@ Useful helpers: `descriptiveVariableKeyPair` / `descriptiveVariableKey` (the **f
 | `presentation_style` | `inherit` | `inherit` / `prose` / `accounting`; `inherit` uses the table's value. |
 | `level` | `0` | Indentation (↳ icon plus a screen-reader message); visual styles exist for 1 to 4. |
 | `readonly` | – | Passed through. |
-| `skip_chart`, `chart_type`, `tension` | `false`, `bar`, `0` | Chart-only; see [Chart slice](./EN:-Dev-Chart-Slice). |
 
-`DataTableVariable.generateUniqueDataTableVariableId(label, others, group)` builds a key from `group + label` (lowercase, only `[_a-z0-9]`) and adds random letters at the front until the key starts with a letter, is unique, and does not clash with an entry property (`emphasize`, `tension`, `skip_chart`).
+`DataTableVariable.generateUniqueDataTableVariableId(label, others, group)` builds a key from `group + label` (lowercase, only `[_a-z0-9]`) and adds random letters at the front until the key starts with a letter, is unique, and is not one of `DataTableEntry.reservedKeys` (`emphasize`, `skip_chart`, `tension`).
 
 ### `DataTableEntry` (one per column)
 
-Every key of the payload is copied onto the instance (the variable values). It also has three **reserved** formatting properties: `emphasize` (highlight the column), `skip_chart` and `tension`. Defaults are removed on `toArray()`.
+Every key of the payload is copied onto the instance (the variable values). It also has one formatting property, `emphasize` (highlight the column); its default is removed on `toArray()`.
 
-> Because entry properties and variable keys share the same object, a variable must never be named `emphasize`, `skip_chart` or `tension`.
+Older documents can still have `skip_chart` or `tension` on their entries. They no longer do anything: `DataTable` passes its variable keys to `new DataTableEntry(payload, variableKeys)`, which drops these two keys unless a variable actually uses them, so they disappear the next time the document is saved. Unknown keys on a **variable** (`skip_chart`, `chart_type`, `tension`, `color`) are not read either and are not saved.
+
+> Because entry properties and variable keys share the same object, a new variable must never be named `emphasize`, `skip_chart` or `tension` (`DataTableEntry.reservedKeys`). `skip_chart` and `tension` stay reserved so that a new column cannot pick up values left in older documents.
 
 ### `DataTableEntryGroup`
 
@@ -125,8 +125,8 @@ Every key of the payload is copied onto the instance (the variable values). It a
 
 | Tab | Component | What it does |
 |:-|:-|:-|
-| Visual | `DataTableVisualEditor.js` | Spreadsheet-like grid: edit cells, add/delete entries (columns), toggle the entry's `emphasize` (and `skip_chart` for charts). |
-| Variables | `DataTableVariablesEditor.vue` → `DataTableVariableEditor.js` | Add, remove and reorder variables; edit `type`, `presentation_style`, `label`, `group`, `unit`, `emphasize`, `is_descriptive`, `level` (and `chart_type`, `tension`, `skip_chart` when `showChartProperties`). |
+| Visual | `DataTableVisualEditor.js` | Spreadsheet-like grid: edit cells, add/delete entries (columns), toggle the entry's `emphasize`. |
+| Variables | `DataTableVariablesEditor.vue` → `DataTableVariableEditor.js` | Add, remove and reorder variables; edit `type`, `presentation_style`, `label`, `group`, `unit`, `emphasize`, `is_descriptive`, `level`. |
 | Display | `DataTableDisplayEditor/*.vue` | Sub-tabs *General* (table `presentation_style`), *Variables* (per-variable display) and *Data* (entry groups). |
 | Import | `DataTableImporter.js` | Paste Markdown/HTML tables (EN and FR) and build a `DataTable`. |
 
@@ -148,6 +148,6 @@ Every key of the payload is copied onto the instance (the variable values). It a
 - **Source code editing does not update the data**: `SliceSourceCodeEditor` runs `Object.assign` on the slice, but rendering and serialization read `slice.datatable`, which is not rebuilt. Use *Advanced → Code* or the DataTable editor instead.
 - `isLg` is computed when the module is first imported, so resizing the window or rotating a tablet does not change column widths until the page reloads.
 - In `DataTableVariable.getTableCellVnode()`, empty cells check `this.shouldEmphasizeCell` (which is never defined) instead of the local `shouldEmphasizeCell`. As a result, empty cells in emphasized rows or columns never get the darker grey.
-- Only the **first** `is_descriptive` variable is used by `descriptiveVariableKeyPair` (charts' x axis). For `<thead>`, only the first block of consecutive descriptive variables is used; descriptive variables further down stay in `<tbody>`.
+- For `<thead>`, only the first block of consecutive descriptive variables is used; descriptive variables further down stay in `<tbody>`.
 - `entrygroups` spans are not checked against the number of entries.
 - Variable keys are object keys: renaming a variable means rewriting every entry.

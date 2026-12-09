@@ -60,7 +60,7 @@ The `"html"` argument is meant to allow other output formats (DOCX, PDF) later. 
 
 ### Grouping by `referenced_as`
 
-When **consecutive** slices have the same `referenced_as` in the current language (for example "Table 3"), `Renderer.js` puts them in a **single wrapper**, built from the first slice's presentation. Only the first slice's title is shown. This is how a figure can be made of a heading, a chart and a Markdown note, for example.
+When **consecutive** slices have the same `referenced_as` in the current language (for example "Table 3"), `Renderer.js` puts them in a **single wrapper**, built from the first slice's presentation. Only the first slice's title is shown. This is how a figure can be made of a heading, an SVG image and a Markdown note, for example.
 
 ## Markdown
 
@@ -96,15 +96,6 @@ Three slice types render their payload in a **Shadow DOM**, so author styles can
 
 All three rebuild the shadow root on `mounted` and `updated`.
 
-## Charts
-
-`ChartSliceHtmlRenderer` loads one of two Chart.js wrappers asynchronously, inside a `<Suspense>`:
-
-- `Grapher/DataTableGrapher.js` – for `datatable` charts
-- `Grapher/ArrayTableGrapher.js` – for the older `arraytable` charts
-
-Both use `Grapher/ChartJsMixin.js` (canvas, dark mode, bottom legend, no animation, `EquidistantColorPalette`). Details: [Chart Slice (developer)](./EN:-Dev-Chart-Slice).
-
 ## Navigation, scrolling and the TOC
 
 - Content lives inside a shadow root, so the browser's native `#hash` scrolling does not work. `App.ce.vue` listens to `hashchange` and `pbomlnavigate` and calls `scrollIntoView()` itself (after 850 ms on first load or in the editor, 10 ms otherwise).
@@ -122,5 +113,4 @@ Both use `Grapher/ChartJsMixin.js` (canvas, dark mode, bottom legend, no animati
 ## Known quirks
 
 - `RendererIntersectionManager.startObservingForSlice()` never saves its observers in `this.observers`, so `stopObserving()` does nothing. The observers stay alive after the component is unmounted.
-- `ChartSliceHtmlRenderer.renderAltsVnodes()` passes `language` as the third argument of `renderMetaVnodes(label, content, collapsible)`. It works only because a language string is truthy.
 - `src/Renderers/Html/HtmlSliceHtmlRenderer.js` exports a class named `SvgSliceHtmlRenderer` (copy/paste). It is harmless, because renderers are looked up by file name, but it is confusing in stack traces.

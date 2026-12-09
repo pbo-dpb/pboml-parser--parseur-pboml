@@ -6,7 +6,6 @@ import DataTableEntry from "./DataTableEntry";
 import { ArrowTurnDownRightIcon } from "@heroicons/vue/16/solid";
 
 const defaults = {
-    skip_chart: false,
     is_descriptive: false,
     group: null,
     emphasize: false,
@@ -14,10 +13,6 @@ const defaults = {
     type: "markdown",
     presentation_style: "inherit",
     level: 0,
-
-    // Chart related properties
-    chart_type: "bar",
-    tension: 0,
 };
 
 export default class DataTableVariable {
@@ -40,14 +35,10 @@ export default class DataTableVariable {
             payload.presentation_style !== undefined
                 ? payload.presentation_style
                 : defaults.presentation_style;
-        this.skip_chart = payload.skip_chart ? true : false;
         this.emphasize =
             payload.emphasize !== defaults.emphasize
                 ? payload.emphasize
                 : defaults.emphasize;
-        this.chart_type = payload.chart_type
-            ? payload.chart_type
-            : defaults.chart_type;
         this.level = payload.level ? payload.level : defaults.level;
         this.group = payload.group
             ? {
@@ -61,9 +52,6 @@ export default class DataTableVariable {
                   fr: payload.unit?.fr ?? "",
               }
             : null;
-
-        this.tension =
-            payload.tension !== undefined ? payload.tension : defaults.tension;
     }
 
     static generateUniqueDataTableVariableId(label, otherVariables, groupname) {
@@ -75,10 +63,10 @@ export default class DataTableVariable {
 
         if (!otherVariables) return key;
 
-        // Avoid collisions with DataTableEntry formatting properties (eg. emphasize) or existing keys by appending a random string at the start and end
+        // Avoid collisions with reserved entry keys (see DataTableEntry.reservedKeys) or existing keys by appending a random string at the start and end
         while (
             !/^[a-z]/.test(key) ||
-            Object.keys(DataTableEntry.defaults).includes(key) ||
+            DataTableEntry.reservedKeys.includes(key) ||
             otherVariables[key] ||
             Object.values(otherVariables).some((v) => v.key === key)
         ) {
@@ -334,9 +322,7 @@ export default class DataTableVariable {
             readonly: this.readonly,
             is_descriptive: this.is_descriptive,
             group: this.group,
-            skip_chart: this.skip_chart,
             emphasize: this.emphasize,
-            chart_type: this.chart_type,
             unit: this.unit,
             presentation_style: this.presentation_style,
             level: this.level,

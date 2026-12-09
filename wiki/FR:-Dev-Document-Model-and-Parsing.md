@@ -71,7 +71,6 @@ Ces cas sont couverts par `tests/models/PBOMLDocument.test.js`, à l'aide des ex
 static provisionSliceFromPayload(element) {
   switch (element.type) {
     case "bitmap":   return new BitmapSlice(element);
-    case "chart":    return new ChartSlice(element);
     case "heading":  return new HeadingSlice(element);
     case "html":     return new HtmlSlice(element);
     case "kvlist":   return new KvListSlice(element);
@@ -83,7 +82,7 @@ static provisionSliceFromPayload(element) {
 }
 ```
 
-Après avoir créé une tranche, le document définit `state.sequence` (position à partir de 1), `state.prefix`, `state.canMoveUp` et `state.canMoveDown`.
+Une tranche dont le `type` est inconnu donne `undefined` : le constructeur l'ignore avec un `console.warn` et elle n'est pas réenregistrée. Une fois les tranches inconnues retirées, le document définit `state.prefix` sur chaque tranche et appelle `resetSlicesMoveability()`, qui définit `state.sequence` (position à partir de 1), `state.canMoveUp` et `state.canMoveDown`. La numérotation après ce retrait est importante : `deleteSlice()` et `moveSlice()` utilisent `sequence - 1` comme position dans `slices`, la séquence ne doit donc pas avoir de trous.
 
 ### Opérations de structure (utilisées par l'éditeur)
 
@@ -158,7 +157,7 @@ Voir aussi : [Chaîne de rendu → Annotations](./FR:-Dev-Rendering-Pipeline#ann
 
 L'éditeur s'appuie sur des allers-retours `toArray()` → `provisionSliceFromPayload()` (par exemple dans `duplicateSlice`). Lacunes connues :
 
-- **Tranches graphiques** : `ChartSlice.toArray()` place l'**instance** `DataTable` dans le résultat au lieu de `datatable.toArray()`. `js-yaml` écrit alors toutes ses propriétés, y compris celles qui ne servent qu'à l'exécution (`state.caption`, la `key` de chaque variable, les valeurs par défaut). Voir [Tranche graphique (développeur)](./FR:-Dev-Chart-Slice#particularités-et-limites-connues).
+- Les **tranches de type inconnu** sont ignorées au chargement ; elles ne sont donc pas réenregistrées.
 - Les **clés du document principal** autres que `pboml`, `document`, `slices` et `annotations` sont perdues.
 - Les **clés inconnues de `document.*`** sont perdues (seuls `id`, `release_date`, `title`, `type`, `copyright` et `user_data` sont conservés). Par exemple, `document.form` dans les exemples de test ne survit pas à un aller-retour.
 - `type` dans `document` est toujours écrit sous la forme `{en, fr}`, même s'il était absent.

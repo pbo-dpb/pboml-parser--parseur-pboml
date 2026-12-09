@@ -19,7 +19,6 @@ export default {
         slice_type_heading: "Heading",
         slice_type_bitmap: "Bitmap",
         slice_type_table: "Table",
-        slice_type_chart: "Interactive Chart",
         slice_type_svg: "SVG Image",
         slice_type_LaTeX: "LaTeX",
         slice_type_html: "HTML",
@@ -29,7 +28,6 @@ export default {
         slice_type_abbrev_heading: "H",
         slice_type_abbrev_bitmap: "BMP",
         slice_type_abbrev_table: "TBL",
-        slice_type_abbrev_chart: "CHA",
         slice_type_abbrev_svg: "SVG",
         slice_type_abbrev_LaTeX: "LTX",
         slice_type_abbrev_html: "HTM",
@@ -80,18 +78,12 @@ export default {
         data_table_variables_editor_var_type: "Content type",
         data_table_variables_editor_var_is_descriptive:
             "Describes column contents.",
-        data_table_variables_editor_var_skip_chart: "Hide from chart",
-        data_table_entry_editor_var_skip_chart: "Display in chart",
         data_table_variables_editor_var_group: "Group by label",
         data_table_variables_editor_var_unit: "Unit",
-        data_table_variables_editor_var_chart_type: "Drawn as...",
         data_table_variables_editor_advanced_toggle: "Advanced settings",
         data_table_variables_editor_var_type_number: "Number",
         data_table_variables_editor_var_type_markdown: "Rich text",
         data_table_variables_editor_var_type_separator: "Separator",
-        data_table_variables_editor_var_tension: "Tension",
-        data_table_variables_editor_var_tension_hint:
-            "Determines the curve of the line. At 0 it's completely straight between points, at 0.4 it's balanced. Use `monotone` for the cubic interpolation mode.",
         data_table_importer: "Import",
         data_table_use_line_break_for_variable_group_names:
             "Use line break to group variables",
@@ -171,7 +163,6 @@ export default {
         slice_type_heading: "En-tête",
         slice_type_bitmap: "Bitmap",
         slice_type_table: "Tableau",
-        slice_type_chart: "Graphique interactif",
         slice_type_svg: "Image SVG",
         slice_type_LaTeX: "LaTeX",
         slice_type_html: "HTML",
@@ -181,7 +172,6 @@ export default {
         slice_type_abbrev_heading: "ET",
         slice_type_abbrev_bitmap: "BMP",
         slice_type_abbrev_table: "TBL",
-        slice_type_abbrev_chart: "GRA",
         slice_type_abbrev_svg: "SVG",
         slice_type_abbrev_LaTeX: "LTX",
         slice_type_abbrev_html: "HTM",
@@ -234,20 +224,12 @@ export default {
         data_table_variables_editor_var_type: "Type de contenu",
         data_table_variables_editor_var_is_descriptive:
             "Décrit le contenu de sa colonne.",
-        data_table_variables_editor_var_skip_chart:
-            "Ne pas montrer dans le graphique",
-        data_table_entry_editor_var_skip_chart: "Montrer dans le graphique",
         data_table_variables_editor_var_group: "Grouper avec l'étiquette",
         data_table_variables_editor_var_unit: "Unité",
-        data_table_variables_editor_var_chart_type:
-            "Dessiner sous la forme de...",
         data_table_variables_editor_advanced_toggle: "Paramètres avancés",
         data_table_variables_editor_var_type_number: "Numérique",
         data_table_variables_editor_var_type_markdown: "Texte riche",
         data_table_variables_editor_var_type_separator: "Séparateur",
-        data_table_variables_editor_var_tension: "Tension",
-        data_table_variables_editor_var_tension_hint:
-            "Détermine la courbe de la ligne. À 0 elle est entièrement droite entre les point, à 0.4 elle est balancée. Utilisez `monotone` pour le mode d'interpolation cubique.",
         data_table_importer: "Importer",
         data_table_use_line_break_for_variable_group_names:
             "Utiliser un saut de ligne pour grouper les variables",

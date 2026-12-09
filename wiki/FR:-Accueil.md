@@ -23,7 +23,6 @@ PBOML (Parliamentary Budget Office Markup Language) est un langage de sérialisa
 * [Tranche d'en-tête](./FR:-Heading-Slice)
 * [Tranche Markdown](./FR:-Markdown-Slice)
 * [Tranche de tableau](./FR:-Table-Slice)
-* [Tranche graphique](./FR:-Chart-Slice)
 * [Tranche SVG](./FR:-SVG-Slice)
 * [Tranche Bitmap](./FR:-Bitmap-Slice)
 * [Tranche HTML](./FR:-HTML-Slice)
@@ -37,7 +36,7 @@ PBOML (Parliamentary Budget Office Markup Language) est un langage de sérialisa
 * [Ajouter un type de tranche](./FR:-Dev-Adding-a-Slice-Type)
 
 ### Types de tranches (mise en œuvre)
-* [En-tête](./FR:-Dev-Heading-Slice) • [Markdown](./FR:-Dev-Markdown-Slice) • [Tableau](./FR:-Dev-Table-Slice) • [Graphique](./FR:-Dev-Chart-Slice) • [SVG](./FR:-Dev-SVG-Slice) • [Bitmap](./FR:-Dev-Bitmap-Slice) • [HTML](./FR:-Dev-HTML-Slice) • [Liste clé-valeur](./FR:-Dev-KV-Slice) • [LaTeX](./FR:-Dev-LaTeX-Slice)
+* [En-tête](./FR:-Dev-Heading-Slice) • [Markdown](./FR:-Dev-Markdown-Slice) • [Tableau](./FR:-Dev-Table-Slice) • [SVG](./FR:-Dev-SVG-Slice) • [Bitmap](./FR:-Dev-Bitmap-Slice) • [HTML](./FR:-Dev-HTML-Slice) • [Liste clé-valeur](./FR:-Dev-KV-Slice) • [LaTeX](./FR:-Dev-LaTeX-Slice)
 
 ## Aide-mémoire
 * [Aide-mémoire PBOML pour LLMs](./FR:-PBOML_Cheatsheet.md)

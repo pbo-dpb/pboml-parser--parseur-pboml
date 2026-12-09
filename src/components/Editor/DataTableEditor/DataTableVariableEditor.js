@@ -2,15 +2,9 @@ import { h } from "vue";
 import DataTableVariable from "../../../models/contents/DataTable/DataTableVariable";
 import BilingualInput from "../../Editor/Inputs/BilingualInput.vue";
 import editorStrings from "../../../editor-strings";
-import {
-    ChartBarIcon,
-    StarIcon,
-    TrashIcon,
-    KeyIcon,
-} from "@heroicons/vue/24/solid";
+import { StarIcon, TrashIcon, KeyIcon } from "@heroicons/vue/24/solid";
 import SelectInput from "../Inputs/SelectInput.vue";
 import TinyButton from "../TinyButton.vue";
-import SingleInput from "../Inputs/SingleInput.vue";
 import RadioInput from "../Inputs/RadioInput.vue";
 import { HashtagIcon, LanguageIcon, MinusIcon } from "@heroicons/vue/16/solid";
 
@@ -23,10 +17,6 @@ export default {
         variableKey: {
             type: String,
             required: true,
-        },
-        showChartProperties: {
-            type: Boolean,
-            default: false,
         },
     },
     data() {
@@ -51,12 +41,6 @@ export default {
                 label: strings.data_table_variables_editor_var_type_separator,
                 icon: MinusIcon,
             },
-        };
-
-        let chartVariableTypeChoices = {
-            Bar: "bar",
-            Line: "line",
-            Scatter: "scatter",
         };
 
         let presentationStyleChoices = {
@@ -85,26 +69,6 @@ export default {
                         },
                         () => [h(TrashIcon, { class: "h-4 w-4" })],
                     ),
-
-                    this.variable.is_descriptive
-                        ? null
-                        : h(
-                              TinyButton,
-                              {
-                                  "aria-label":
-                                      strings.data_table_variables_editor_var_skip_chart,
-                                  "aria-pressed": !this.variable.skip_chart,
-                                  onClick: () => {
-                                      this.variable.skip_chart =
-                                          !this.variable.skip_chart;
-                                      this.$emit(
-                                          "update:modelValue",
-                                          this.variable,
-                                      );
-                                  },
-                              },
-                              () => [h(ChartBarIcon, { class: "h-4 w-4" })],
-                          ),
 
                     h(
                         TinyButton,
@@ -164,41 +128,21 @@ export default {
                 },
             }),
 
-            /**
-             * Charting
-             */
-
-            ...(this.showChartProperties
-                ? [
-                      this.variable.is_descriptive
-                          ? null
-                          : h(SelectInput, {
-                                choices: chartVariableTypeChoices,
-                                label: strings.data_table_variables_editor_var_chart_type,
-                                modelValue: this.variable.chart_type,
-                                "onUpdate:modelValue": (value) => {
-                                    this.variable.chart_type = value;
-                                },
-                            }),
-                  ]
-                : [
-                      this.variable.is_descriptive
-                          ? null
-                          : h(SelectInput, {
-                                choices: {
-                                    0: 0,
-                                    "↳ 1": 1,
-                                    "_↳ 2": 2,
-                                    "__↳ 3": 3,
-                                },
-                                label: strings.data_table_variable_level,
-                                modelValue: this.variable.level,
-                                "onUpdate:modelValue": (value) => {
-                                    this.variable.level =
-                                        Number.parseInt(value);
-                                },
-                            }),
-                  ]),
+            this.variable.is_descriptive
+                ? null
+                : h(SelectInput, {
+                      choices: {
+                          0: 0,
+                          "↳ 1": 1,
+                          "_↳ 2": 2,
+                          "__↳ 3": 3,
+                      },
+                      label: strings.data_table_variable_level,
+                      modelValue: this.variable.level,
+                      "onUpdate:modelValue": (value) => {
+                          this.variable.level = Number.parseInt(value);
+                      },
+                  }),
 
             h(BilingualInput, {
                 label: strings.data_table_variables_editor_var_group,
@@ -219,18 +163,6 @@ export default {
                     this.$emit("update:modelValue", this.variable);
                 },
             }),
-
-            this.variable.chart_type === "line"
-                ? h(SingleInput, {
-                      label: strings.data_table_variables_editor_var_tension,
-                      hint: strings.data_table_variables_editor_var_tension_hint,
-                      modelValue: this.variable.tension,
-                      "onUpdate:modelValue": (value) => {
-                          this.variable.tension = value;
-                          this.$emit("update:modelValue", this.variable);
-                      },
-                  })
-                : null,
         ]);
     },
 };

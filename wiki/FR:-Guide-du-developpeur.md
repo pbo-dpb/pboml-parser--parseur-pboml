@@ -40,7 +40,7 @@ Les deux sont des composants Vue 3 compilés en **éléments personnalisés** (`
   (un par type de tranche)            (un par type de tranche)
           │                           │
           └──── utilitaires communs ──┘
-     MarkdownDriver · DataTable · Grapher (Chart.js)
+     MarkdownDriver · DataTable
                         │
                         ▼
       PBOMLDocument.serialize() → YAML (export)
@@ -61,10 +61,9 @@ Le code est organisé en trois couches :
 | `src/Toc.ce.vue` | Racine de `<pboml-toc>`. |
 | `src/models/PBOMLDocument.js` | Modèle de document, fabrique de tranches (`provisionSliceFromPayload`), sérialisation. |
 | `src/models/Annotation.js` | Modèle des notes (Markdown ou BibTeX). |
-| `src/models/contents/` | Classe de base `Slice`, une sous-classe par type de tranche et les modèles communs `DataTable/` et `ArrayTable/`. |
+| `src/models/contents/` | Classe de base `Slice`, une sous-classe par type de tranche et le modèle `DataTable/` utilisé par les tranches de tableau. |
 | `src/Renderers/Html/` | Classe de base `SliceHtmlRenderer` et un moteur de rendu HTML par type de tranche. |
 | `src/components/Renderer/` | Composant Vue `Renderer`, rendu des annotations, observateur d'intersection. |
-| `src/components/Grapher/` | Composants Chart.js qui dessinent les tranches graphiques. |
 | `src/components/Editor/` | Structure de l'éditeur, onglets, champs de saisie, éditeur de DataTable, importateur de structure, aperçus. |
 | `src/editors/` | `SliceEditor` (le cadre affiché autour de chaque tranche en mode édition) et un éditeur par type de tranche. |
 | `src/MarkdownDriver.js` | Convertit le Markdown en HTML (marked + KaTeX + DOMPurify + fonctions de rappel de la page hôte). |
@@ -126,14 +125,13 @@ Le code est organisé en trois couches :
 | `heading` | `HeadingSlice` | `HeadingSliceHtmlRenderer` | `HeadingSliceEditor` | [En-tête](./FR:-Dev-Heading-Slice) |
 | `markdown` | `MarkdownSlice` | `MarkdownSliceHtmlRenderer` | `MarkdownSliceEditor` | [Markdown](./FR:-Dev-Markdown-Slice) |
 | `table` | `TableSlice` (+ `DataTable`) | `TableSliceHtmlRenderer` | `TableSliceEditor` | [Tableau](./FR:-Dev-Table-Slice) |
-| `chart` | `ChartSlice` (+ `DataTable` ou `ArrayTable`) | `ChartSliceHtmlRenderer` | `ChartSliceEditor` | [Graphique](./FR:-Dev-Chart-Slice) |
 | `svg` | `SvgSlice` | `SvgSliceHtmlRenderer` | `SvgSliceEditor` | [SVG](./FR:-Dev-SVG-Slice) |
 | `bitmap` | `BitmapSlice` | `BitmapSliceHtmlRenderer` | `BitmapSliceEditor` | [Bitmap](./FR:-Dev-Bitmap-Slice) |
 | `html` | `HtmlSlice` | `HtmlSliceHtmlRenderer` | `HtmlSliceEditor` | [HTML](./FR:-Dev-HTML-Slice) |
 | `kvlist` | `KvListSlice` (+ `KvListVariablePair`) | `KvListSliceHtmlRenderer` | `KvSliceEditor` | [Liste clé-valeur](./FR:-Dev-KV-Slice) |
 | `LaTeX` | `LaTeXSlice` | `LaTeXSliceHtmlRenderer` | `LaTeXSliceEditor` | [LaTeX](./FR:-Dev-LaTeX-Slice) |
 
-> Les valeurs de `type` **respectent la casse** : il faut écrire exactement `LaTeX`. Une tranche de type inconnu est **ignorée sans avertissement** lors de l'analyse.
+> Les valeurs de `type` **respectent la casse** : il faut écrire exactement `LaTeX`. Une tranche de type inconnu est **ignorée** lors de l'analyse (avec un `console.warn`) et n'est pas réenregistrée.
 
 ## Pages développeur
 

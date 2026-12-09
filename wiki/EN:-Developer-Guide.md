@@ -40,7 +40,7 @@ Both are Vue 3 components compiled as **custom elements** (`defineCustomElement`
   (one per slice type)                (one per slice type)
           │                           │
           └──── shared helpers ───────┘
-     MarkdownDriver · DataTable · Grapher (Chart.js)
+     MarkdownDriver · DataTable
                         │
                         ▼
       PBOMLDocument.serialize() → YAML (export)
@@ -61,10 +61,9 @@ The codebase is organized around three layers:
 | `src/Toc.ce.vue` | Root of `<pboml-toc>`. |
 | `src/models/PBOMLDocument.js` | Document model, slice factory (`provisionSliceFromPayload`), serialization. |
 | `src/models/Annotation.js` | Footnote/endnote model (markdown or BibTeX). |
-| `src/models/contents/` | `Slice` base class and one subclass per slice type, plus the shared `DataTable/` and `ArrayTable/` models. |
+| `src/models/contents/` | `Slice` base class and one subclass per slice type, plus the `DataTable/` model used by table slices. |
 | `src/Renderers/Html/` | `SliceHtmlRenderer` base class and one HTML renderer per slice type. |
 | `src/components/Renderer/` | The `Renderer` Vue component, annotation rendering and the intersection observer. |
-| `src/components/Grapher/` | Chart.js wrappers that draw chart slices. |
 | `src/components/Editor/` | The editor shell, tabs, inputs, DataTable editor, structure importer, previews. |
 | `src/editors/` | `SliceEditor` (the frame around every slice in edit mode) and one editor per slice type. |
 | `src/MarkdownDriver.js` | Turns Markdown into HTML (marked + KaTeX + DOMPurify + host callbacks). |
@@ -126,14 +125,13 @@ The codebase is organized around three layers:
 | `heading` | `HeadingSlice` | `HeadingSliceHtmlRenderer` | `HeadingSliceEditor` | [Heading](./EN:-Dev-Heading-Slice) |
 | `markdown` | `MarkdownSlice` | `MarkdownSliceHtmlRenderer` | `MarkdownSliceEditor` | [Markdown](./EN:-Dev-Markdown-Slice) |
 | `table` | `TableSlice` (+ `DataTable`) | `TableSliceHtmlRenderer` | `TableSliceEditor` | [Table](./EN:-Dev-Table-Slice) |
-| `chart` | `ChartSlice` (+ `DataTable` or `ArrayTable`) | `ChartSliceHtmlRenderer` | `ChartSliceEditor` | [Chart](./EN:-Dev-Chart-Slice) |
 | `svg` | `SvgSlice` | `SvgSliceHtmlRenderer` | `SvgSliceEditor` | [SVG](./EN:-Dev-SVG-Slice) |
 | `bitmap` | `BitmapSlice` | `BitmapSliceHtmlRenderer` | `BitmapSliceEditor` | [Bitmap](./EN:-Dev-Bitmap-Slice) |
 | `html` | `HtmlSlice` | `HtmlSliceHtmlRenderer` | `HtmlSliceEditor` | [HTML](./EN:-Dev-HTML-Slice) |
 | `kvlist` | `KvListSlice` (+ `KvListVariablePair`) | `KvListSliceHtmlRenderer` | `KvSliceEditor` | [KV list](./EN:-Dev-KV-Slice) |
 | `LaTeX` | `LaTeXSlice` | `LaTeXSliceHtmlRenderer` | `LaTeXSliceEditor` | [LaTeX](./EN:-Dev-LaTeX-Slice) |
 
-> Slice `type` values are **case-sensitive**: `LaTeX` must be written exactly that way. Any unknown type is **silently dropped** at parse time.
+> Slice `type` values are **case-sensitive**: `LaTeX` must be written exactly that way. Any unknown type is **dropped** at parse time (with a `console.warn`), and is not saved back.
 
 ## Developer pages
 

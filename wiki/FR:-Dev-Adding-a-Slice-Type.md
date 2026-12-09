@@ -49,7 +49,7 @@ Règles :
 
 - Appelez **toujours** `super(payload)` et `super.toArray()`, pour que les champs communs (libellé, présentation, métadonnées, `_unlocked`…) continuent de fonctionner.
 - Normalisez les valeurs localisées en `{en, fr}` dans le constructeur.
-- `toArray()` ne doit retourner **que des données simples**. Appelez `.toArray()` sur les modèles imbriqués ; ne placez pas les instances elles-mêmes dans le résultat (voir la particularité de la tranche graphique).
+- `toArray()` ne doit retourner **que des données simples**. Appelez `.toArray()` sur les modèles imbriqués ; ne placez pas les instances elles-mêmes dans le résultat (`js-yaml` ne peut pas écrire des instances de classe, l'enregistrement échouerait).
 - Retirez les valeurs par défaut du résultat pour garder un YAML compact (voir `HtmlSlice.defaults`).
 
 ## 2. Fabrique – `src/models/PBOMLDocument.js`
@@ -71,7 +71,7 @@ export default class FooSliceHtmlRenderer extends SliceHtmlRenderer {
 
 - Le **nom du fichier** doit correspondre à la chaîne retournée par `rendererObjectForSliceRendererType("html")`. `Renderer.js` le trouve avec `import.meta.glob`.
 - Ajoutez la classe `pboml-prose` aux éléments qui contiennent du Markdown rendu si les appels de note (`[^id]`) doivent y devenir des liens.
-- Chargez les dépendances lourdes avec `defineAsyncComponent`, pour les garder hors du fichier principal (voir les moteurs de rendu LaTeX et Graphique).
+- Chargez les dépendances lourdes avec `defineAsyncComponent`, pour les garder hors du fichier principal (voir le moteur de rendu LaTeX).
 - Le HTML ou le SVG non fiable doit passer par DOMPurify, idéalement dans un Shadow DOM (voir `components/HtmlRenderer.js`).
 
 ## 4. Éditeur – `src/editors/FooSliceEditor.js`

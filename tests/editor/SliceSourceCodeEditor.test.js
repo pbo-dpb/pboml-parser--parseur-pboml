@@ -120,48 +120,6 @@ describe("SliceSourceCodeEditor", () => {
         expect(table.datatable.content[0].fiscalyear.en).toBe("Edited");
     });
 
-    // KNOWN BUG: for a chart, the YAML's datatable replaces the DataTable
-    // instance with a plain object, which the chart and table renderers
-    // cannot use. (Opening the editor on a chart already fails today because
-    // of the ChartSlice.toArray bug, so toArray is stubbed here to isolate
-    // this second problem.)
-    it.fails("keeps a chart's datatable as a DataTable after applying", async () => {
-        const doc = new PBOMLDocument(
-            yamlDocument({
-                slices: [
-                    {
-                        type: "chart",
-                        datatable: {
-                            variables: {
-                                year: { is_descriptive: true },
-                                v: { type: "number" },
-                            },
-                            content: [{ year: "2024", v: 1 }],
-                        },
-                    },
-                ],
-            }),
-        );
-        const chart = doc.slices[0];
-        vi.spyOn(chart, "toArray").mockReturnValue({ type: "chart" });
-        const view = await mountEditor(chart);
-        await applyYaml(
-            view,
-            yaml.dump({
-                type: "chart",
-                datatable: {
-                    variables: {
-                        year: { is_descriptive: true },
-                        v: { type: "number" },
-                    },
-                    content: [{ year: "2024", v: 2 }],
-                },
-            }),
-        );
-        expect(chart.datatable).toBeInstanceOf(DataTable);
-        expect(chart.datatable.content[0].v).toBe(2);
-    });
-
     // KNOWN BUG: KV pairs become plain objects, so rendering the list
     // (which calls pair.getKvNode) throws.
     it.fails("keeps KV list entries as KvListVariablePair objects", async () => {

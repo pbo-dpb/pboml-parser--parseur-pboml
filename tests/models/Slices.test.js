@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from "vite-plus/test";
 import PBOMLDocument from "../../src/models/PBOMLDocument";
 import Slice from "../../src/models/contents/Slice";
 import BitmapSlice from "../../src/models/contents/BitmapSlice";
-import ChartSlice from "../../src/models/contents/ChartSlice";
 import HeadingSlice from "../../src/models/contents/HeadingSlice";
 import HtmlSlice from "../../src/models/contents/HtmlSlice";
 import KvListSlice from "../../src/models/contents/KvListSlice";
@@ -21,7 +20,6 @@ const md = (en, fr = en, extra = {}) => ({
 describe("Slice type mapping", () => {
     it.each([
         ["bitmap", BitmapSlice],
-        ["chart", ChartSlice],
         ["heading", HeadingSlice],
         ["html", HtmlSlice],
         ["kvlist", KvListSlice],
@@ -57,9 +55,31 @@ describe("Slice type mapping", () => {
         expect(doc.slices.map((s) => s.content.en)).toEqual(["A", "B"]);
     });
 
+    // The chart slice type was removed (2026-12).
+    it("treats the removed chart type as unknown and warns about it", () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        expect(
+            PBOMLDocument.provisionSliceFromPayload({ type: "chart" }),
+        ).toBeUndefined();
+        const doc = new PBOMLDocument(
+            yamlDocument({
+                slices: [
+                    md("A"),
+                    {
+                        type: "chart",
+                        datatable: { variables: {}, content: [] },
+                    },
+                    md("B"),
+                ],
+            }),
+        );
+        expect(doc.slices.map((s) => s.content.en)).toEqual(["A", "B"]);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('"chart"'));
+        warn.mockRestore();
+    });
+
     it.each([
         ["bitmap", "BitmapSliceHtmlRenderer"],
-        ["chart", "ChartSliceHtmlRenderer"],
         ["heading", "HeadingSliceHtmlRenderer"],
         ["html", "HtmlSliceHtmlRenderer"],
         ["kvlist", "KvListSliceHtmlRenderer"],
@@ -337,24 +357,23 @@ describe("PBOMLDocument: slice order and moves", () => {
         expect(doc.slices[1].state.canMoveDown).toBe(true);
     });
 
-    // KNOWN BUG: the last-slice check compares against
-    // `mainDocument.slices.length`, which is undefined when `slices` is a map.
-    it.fails("prevents moving the last slice down when slices is a map", () => {
+    it("prevents moving the last slice down when slices is a map", () => {
         const doc = PBOMLDocument.initFromYaml(loadSample("slicesIsObject"));
         expect(doc.slices.at(-1).state.canMoveDown).toBe(false);
     });
 
-    // KNOWN BUG: the counter also counts slices of unknown type that are
-    // later dropped, which leaves gaps. deleteSlice/moveSlice use
-    // `sequence - 1` as the array index, so they then act on the wrong slice.
-    it.fails("numbers slices without gaps when an unknown slice is skipped", () => {
+    // Slices of unknown type are skipped before numbering: deleteSlice and
+    // moveSlice use `sequence - 1` as the array index, so gaps would make them
+    // act on the wrong slice (fixed 2026-12).
+    it("numbers slices without gaps when an unknown slice is skipped", () => {
         const doc = new PBOMLDocument(
             yamlDocument({ slices: [md("A"), { type: "video" }, md("B")] }),
         );
         expect(doc.slices.map((s) => s.state.sequence)).toEqual([1, 2]);
+        expect(doc.slices[1].state.canMoveDown).toBe(false);
     });
 
-    it.fails("deletes the right slice when an unknown slice was skipped", () => {
+    it("deletes the right slice when an unknown slice was skipped", () => {
         const doc = new PBOMLDocument(
             yamlDocument({
                 slices: [md("A"), { type: "video" }, md("B"), md("C")],
@@ -363,6 +382,17 @@ describe("PBOMLDocument: slice order and moves", () => {
         const b = doc.slices.find((s) => s.content.en === "B");
         doc.deleteSlice(b);
         expect(contents(doc)).toEqual(["A", "C"]);
+    });
+
+    it("moves the right slice when an unknown slice was skipped", () => {
+        const doc = new PBOMLDocument(
+            yamlDocument({
+                slices: [md("A"), { type: "video" }, md("B"), md("C")],
+            }),
+        );
+        const b = doc.slices.find((s) => s.content.en === "B");
+        doc.moveSlice(b, "down");
+        expect(contents(doc)).toEqual(["A", "C", "B"]);
     });
 
     it("moves a slice down and renumbers", () => {

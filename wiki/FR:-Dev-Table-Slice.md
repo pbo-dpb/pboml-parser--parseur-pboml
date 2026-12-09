@@ -15,7 +15,6 @@
 | Moteur de rendu HTML | `src/Renderers/Html/TableSliceHtmlRenderer.js` (délègue à `DataTable.renderReadonlyVnode()`) |
 | Éditeur | `src/editors/TableSliceEditor.js` → `components/Editor/DataTableEditor/*` |
 | Dans le menu d'ajout de tranche | Oui (présentation par défaut `figure`) |
-| Partage son modèle de données avec | la [tranche graphique](./FR:-Dev-Chart-Slice) (graphiques `datatable`) |
 
 ## Idée clé : un tableau transposé
 
@@ -50,7 +49,7 @@
 
 > 📝 La page pour les rédacteurs décrit chaque objet de `content` comme « une ligne » et `group` comme un **en-tête** à plusieurs niveaux. Dans le HTML que le code produit réellement, les entrées sont des **colonnes**, et `group` crée un **groupe de lignes** (une cellule à gauche avec `rowspan`). Gardez-le en tête si vous comparez les deux pages ou si vous mettez à jour la page pour les rédacteurs.
 
-Pour une tranche de tableau, les champs du `DataTable` se trouvent **directement sur la tranche** (`variables`, `content`, `presentation_style`, `entrygroups`). Une tranche graphique les place sous une clé `datatable:`.
+Pour une tranche de tableau, les champs du `DataTable` se trouvent **directement sur la tranche** (`variables`, `content`, `presentation_style`, `entrygroups`).
 
 ```js
 // Constructeur de TableSlice
@@ -85,15 +84,16 @@ Méthodes utiles : `descriptiveVariableKeyPair` / `descriptiveVariableKey` (la *
 | `presentation_style` | `inherit` | `inherit` / `prose` / `accounting` ; `inherit` reprend la valeur du tableau. |
 | `level` | `0` | Retrait (icône ↳ et message pour les lecteurs d'écran) ; des styles existent pour les niveaux 1 à 4. |
 | `readonly` | – | Conservé tel quel. |
-| `skip_chart`, `chart_type`, `tension` | `false`, `bar`, `0` | Graphiques seulement ; voir la [tranche graphique](./FR:-Dev-Chart-Slice). |
 
-`DataTableVariable.generateUniqueDataTableVariableId(label, others, group)` construit une clé à partir de `groupe + libellé` (en minuscules, seulement `[_a-z0-9]`) et ajoute des lettres aléatoires au début jusqu'à ce que la clé commence par une lettre, soit unique et n'entre pas en conflit avec une propriété d'entrée (`emphasize`, `tension`, `skip_chart`).
+`DataTableVariable.generateUniqueDataTableVariableId(label, others, group)` construit une clé à partir de `groupe + libellé` (en minuscules, seulement `[_a-z0-9]`) et ajoute des lettres aléatoires au début jusqu'à ce que la clé commence par une lettre, soit unique et ne fasse pas partie de `DataTableEntry.reservedKeys` (`emphasize`, `skip_chart`, `tension`).
 
 ### `DataTableEntry` (une par colonne)
 
-Chaque clé du contenu est copiée sur l'instance (les valeurs des variables). L'entrée a aussi trois propriétés de mise en forme **réservées** : `emphasize` (mettre la colonne en évidence), `skip_chart` et `tension`. Les valeurs par défaut sont retirées par `toArray()`.
+Chaque clé du contenu est copiée sur l'instance (les valeurs des variables). L'entrée a aussi une propriété de mise en forme, `emphasize` (mettre la colonne en évidence) ; sa valeur par défaut est retirée par `toArray()`.
 
-> Comme les propriétés d'entrée et les clés de variable partagent le même objet, une variable ne doit jamais s'appeler `emphasize`, `skip_chart` ou `tension`.
+D'anciens documents peuvent encore contenir `skip_chart` ou `tension` dans leurs entrées. Ces clés n'ont plus d'effet : `DataTable` passe les clés de ses variables à `new DataTableEntry(payload, variableKeys)`, qui retire ces deux clés sauf si une variable les utilise réellement. Elles disparaissent donc au prochain enregistrement du document. Les clés inconnues d'une **variable** (`skip_chart`, `chart_type`, `tension`, `color`) ne sont pas lues non plus et ne sont pas enregistrées.
+
+> Comme les propriétés d'entrée et les clés de variable partagent le même objet, une nouvelle variable ne doit jamais s'appeler `emphasize`, `skip_chart` ou `tension` (`DataTableEntry.reservedKeys`). `skip_chart` et `tension` restent réservées pour qu'une nouvelle colonne ne reprenne pas des valeurs laissées dans d'anciens documents.
 
 ### `DataTableEntryGroup`
 
@@ -125,8 +125,8 @@ Chaque clé du contenu est copiée sur l'instance (les valeurs des variables). L
 
 | Onglet | Composant | Fonction |
 |:-|:-|:-|
-| Visuel | `DataTableVisualEditor.js` | Grille de type tableur : modifier les cellules, ajouter ou supprimer des entrées (colonnes), activer `emphasize` sur une entrée (et `skip_chart` pour les graphiques). |
-| Variables | `DataTableVariablesEditor.vue` → `DataTableVariableEditor.js` | Ajouter, supprimer et réordonner les variables ; modifier `type`, `presentation_style`, `label`, `group`, `unit`, `emphasize`, `is_descriptive`, `level` (et `chart_type`, `tension`, `skip_chart` avec `showChartProperties`). |
+| Visuel | `DataTableVisualEditor.js` | Grille de type tableur : modifier les cellules, ajouter ou supprimer des entrées (colonnes), activer `emphasize` sur une entrée. |
+| Variables | `DataTableVariablesEditor.vue` → `DataTableVariableEditor.js` | Ajouter, supprimer et réordonner les variables ; modifier `type`, `presentation_style`, `label`, `group`, `unit`, `emphasize`, `is_descriptive`, `level`. |
 | Affichage | `DataTableDisplayEditor/*.vue` | Sous-onglets *Général* (`presentation_style` du tableau), *Variables* (affichage par variable) et *Données* (groupes d'entrées). |
 | Importation | `DataTableImporter.js` | Coller des tableaux Markdown/HTML (EN et FR) pour construire un `DataTable`. |
 
@@ -148,6 +148,6 @@ Chaque clé du contenu est copiée sur l'instance (les valeurs des variables). L
 - **L'édition du code source ne met pas les données à jour** : `SliceSourceCodeEditor` exécute `Object.assign` sur la tranche, mais le rendu et la sérialisation lisent `slice.datatable`, qui n'est pas reconstruit. Utilisez plutôt *Avancé → Code* ou l'éditeur de DataTable.
 - `isLg` est calculé à la première importation du module : redimensionner la fenêtre ou tourner une tablette ne change pas la largeur des colonnes avant le prochain chargement de la page.
 - Dans `DataTableVariable.getTableCellVnode()`, les cellules vides vérifient `this.shouldEmphasizeCell` (jamais défini) au lieu de la variable locale `shouldEmphasizeCell`. Résultat : les cellules vides des lignes ou colonnes mises en évidence n'ont jamais le gris plus foncé prévu.
-- Seule la **première** variable `is_descriptive` est utilisée par `descriptiveVariableKeyPair` (axe des x des graphiques). Pour `<thead>`, seul le premier bloc de variables descriptives consécutives est utilisé ; les variables descriptives placées plus bas restent dans `<tbody>`.
+- Pour `<thead>`, seul le premier bloc de variables descriptives consécutives est utilisé ; les variables descriptives placées plus bas restent dans `<tbody>`.
 - La somme des `span` des `entrygroups` n'est pas comparée au nombre d'entrées.
 - Les clés de variable sont des clés d'objet : renommer une variable oblige à réécrire toutes les entrées.

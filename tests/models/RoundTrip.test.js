@@ -90,35 +90,8 @@ describe("Round-trip of the sample documents", () => {
         },
     );
 
-    describe("charts0.yaml (chart slices)", () => {
-        // KNOWN BUG: ChartSlice.toArray() returns the DataTable / ArrayTable
-        // instances instead of calling .toArray() on them. js-yaml refuses
-        // to dump them, so saving any document with a chart crashes.
-        it.fails("serializes without throwing", () => {
-            const doc = PBOMLDocument.initFromYaml(loadSample("charts0"));
-            expect(() => doc.serialize()).not.toThrow();
-        });
-
-        it.fails("gives the same model after parse → serialize → parse", () => {
-            const { original, reparsed } = roundTrip("charts0");
-            expect(plain(reparsed.toArray())).toEqual(
-                plain(original.toArray()),
-            );
-        });
-
-        it.fails("serializes each chart's datatable as plain data", () => {
-            const doc = PBOMLDocument.initFromYaml(loadSample("charts0"));
-            const chart = doc.slices.find((s) => s.type === "chart");
-            const serialized = chart.toArray().datatable;
-            // A plain object, not a DataTable instance carrying `state`.
-            expect(serialized.constructor.name).toBe("Object");
-            expect(serialized).not.toHaveProperty("state");
-            expect(serialized).toEqual(chart.datatable.toArray());
-        });
-    });
-
-    // POSSIBLE BUG (confirm intent): `document.form` (present in html0, leg0,
-    // visuals0 and charts0) is not read by PBOMLDocument and disappears when
+    // POSSIBLE BUG (confirm intent): `document.form` (present in html0, leg0
+    // and visuals0) is not read by PBOMLDocument and disappears when
     // the document is saved.
     it.fails("keeps document fields the model does not use (document.form)", () => {
         const { source, serialized } = roundTrip("html0");

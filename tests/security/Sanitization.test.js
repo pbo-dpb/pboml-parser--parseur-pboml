@@ -118,7 +118,7 @@ describe("HTML slices (HtmlRenderer)", () => {
 
     // KNOWN BUG: the fallback passes a function as the children of a plain
     // <div>, which Vue ignores, so the ⚠️ warning is never shown (same
-    // pattern in SvgSliceHtmlRenderer and ChartJsMixin).
+    // pattern in SvgSliceHtmlRenderer).
     it.fails("shows a warning when a language is missing", async () => {
         const slice = new HtmlSlice({
             type: "html",
