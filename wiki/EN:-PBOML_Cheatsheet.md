@@ -59,10 +59,10 @@ Under root `slices` field. Ordered array of content blocks.
 | `sources`       | Array of Localized String Object | Yes  | Relevant sources.                                |
 | `notes`         | Array of Localized String Object | Yes  | Relevant notes.                                  |
 | `alts`          | Array of Localized String Object | Yes  | Textual descriptions (accessibility).            |
-| `label`         | Localized String Object          | Yes  | Slice label/title. Inline Markdown and HTML entities allowed. |
+| `label`         | Localized String Object          | Yes  | Slice label/title.                               |
 | `display_label` | Boolean                          | Yes  | If `true`, `label` is visible.                   |
 | `readonly`      | Boolean                          | Yes  | If `true`, not editable in PBOML editor.         |
-| `referenced_as` | Localized String Object          | Yes  | Reference string (e.g., "Figure 1.1"). Inline Markdown allowed. |
+| `referenced_as` | Localized String Object          | Yes  | Reference string (e.g., "Figure 1.1").           |
 | `presentation`  | String                           | Yes  | Format: `""` (default), `figure`, or `aside`.    |
 
 ### 4.2. Slice Types

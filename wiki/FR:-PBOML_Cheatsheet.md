@@ -59,10 +59,10 @@ Sous le champ racine `slices`. Tableau ordonné de blocs de contenu.
 | `sources`        | Tableau d'objets chaîne localisée| Oui  | Sources pertinentes.                             |
 | `notes`          | Tableau d'objets chaîne localisée| Oui  | Notes pertinentes.                               |
 | `alts`           | Tableau d'objets chaîne localisée| Oui  | Descriptions textuelles (accessibilité).         |
-| `label`          | Objet chaîne localisée           | Oui  | Titre/étiquette de la tranche. Markdown en ligne et entités HTML permis. |
+| `label`          | Objet chaîne localisée           | Oui  | Titre/étiquette de la tranche.                   |
 | `display_label`  | Booléen                          | Oui  | Si `true`, `label` est visible.                  |
 | `readonly`       | Booléen                          | Oui  | Si `true`, non éditable dans l'éditeur PBOML.    |
-| `referenced_as`  | Objet chaîne localisée           | Oui  | Chaîne de référence (ex. : "Figure 1.1"). Markdown en ligne permis. |
+| `referenced_as`  | Objet chaîne localisée           | Oui  | Chaîne de référence (ex. : "Figure 1.1").       |
 | `presentation`   | String                           | Oui  | Format : `""` (défaut), `figure`, ou `aside`.    |
 
 ### 4.2. Types de tranches

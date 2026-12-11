@@ -39,25 +39,6 @@ export default class MarkdownDriver {
         return DOMPurify.sanitize(parsers.standard.parse(markdown));
     }
 
-    /**
-     * Plain-text version of an inline markdown string (slice titles), for
-     * places that cannot hold markup: table of contents, screen-reader table
-     * captions, image alt text, the editor's structure tree. Markup is
-     * dropped and HTML entities (&nbsp;, &#8209;…) become their characters.
-     */
-    static toPlainText(markdown) {
-        if (!["string", "number"].includes(typeof markdown)) return "";
-        const md = new MarkdownDriver();
-        md.shouldRenderInline(true);
-        const html = md.render(String(markdown));
-        const text =
-            new DOMParser().parseFromString(html, "text/html").body
-                .textContent ?? "";
-        // Soft hyphens added by the fiscal-year hyphenation fix are not wanted
-        // in plain text.
-        return text.replaceAll("­", "");
-    }
-
     constructor() {
         this.renderInline = false;
         this.convertUrls = false;

@@ -1,6 +1,5 @@
 import { h } from "vue";
 import SliceHtmlRenderer from "./SliceHtmlRenderer";
-import MarkdownDriver from "../../MarkdownDriver.js";
 import {
     BITMAP_RESOLUTIONS,
     BITMAP_FORMATS,
@@ -36,7 +35,7 @@ export default class BitmapSliceHtmlRenderer extends SliceHtmlRenderer {
     buildReadonlyImgNode(language) {
         return h("img", {
             src: this.slice.content[language],
-            alt: MarkdownDriver.toPlainText(this.slice.label[language]),
+            alt: this.slice.label[language],
             fetchpriority: "low",
             loading: "lazy",
         });

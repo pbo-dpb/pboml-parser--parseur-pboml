@@ -3,7 +3,6 @@ import RendererStrings from "../../renderer-strings";
 import { ArrowUturnUpIcon } from "@heroicons/vue/20/solid";
 
 import PBOMLDocument from "../../models/PBOMLDocument";
-import MarkdownDriver from "../../MarkdownDriver";
 
 const liStyles = {
     0: ["text-sm font-semibold", "pb__toc_item_l0"],
@@ -59,9 +58,8 @@ export default {
             flatArray.forEach((item) => {
                 const { level } = item;
                 const node = {
-                    // Heading text is inline markdown: plain text here.
                     labels: this.buildLabelContent(
-                        MarkdownDriver.toPlainText(item.content?.[this.language]),
+                        item.content?.[this.language],
                         item,
                     ),
                     anchor: item.anchor,
@@ -96,9 +94,8 @@ export default {
         labelTree() {
             return this.rawLabels.map((slice) => {
                 return {
-                    // Slice titles may contain inline markdown: plain text here.
                     labels: this.buildLabelContent(
-                        MarkdownDriver.toPlainText(slice.label?.[this.language]),
+                        slice.label?.[this.language],
                         slice,
                     ),
                     anchor: slice.anchor,
@@ -152,9 +149,7 @@ export default {
                         {
                             class: 'font-light after:content-["•"] after:text-gray-500 after:mx-1',
                         },
-                        MarkdownDriver.toPlainText(
-                            slice.referenced_as[this.language],
-                        ),
+                        slice.referenced_as[this.language],
                     ),
                 );
             labels.push(h("span", {}, content ?? "-"));

@@ -62,7 +62,7 @@ There is no presentation, label, id or metas editor for headings.
 
 ## Table of contents and structure
 
-- `Toc.js` builds its tree from heading slices with `level < 3`, so level `3` headings never appear in the TOC. The heading text is shown there as plain text (`MarkdownDriver.toPlainText`: Markdown removed, entities decoded); the editor's structure tree does the same.
+- `Toc.js` builds its tree from heading slices with `level < 3`, so level `3` headings never appear in the TOC.
 - The structure importer creates headings from Markdown `#` tokens (`level = depth - 1`). A level-0 heading titled exactly `Notes` switches the importer to annotation mode.
 
 ## Known quirks and limitations

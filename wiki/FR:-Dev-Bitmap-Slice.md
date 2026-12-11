@@ -77,6 +77,6 @@ Il n'y a pas de téléversement. L'éditeur ne conserve que des URL ; l'héberge
 
 ## Particularités et limites connues
 
-- L'attribut `alt` est le **libellé** de la tranche en texte brut (`MarkdownDriver.toPlainText` : Markdown retiré, entités converties). Si `label` est vide, l'image a un `alt` vide. Les descriptions longues doivent aller dans `alts` (affiché dans une « Version textuelle » repliable).
+- L'attribut `alt` est le **libellé** de la tranche. Si `label` est vide, l'image a un `alt` vide. Les descriptions longues doivent aller dans `alts` (affiché dans une « Version textuelle » repliable).
 - Toute l'image est un lien vers l'original, qui s'ouvre dans un nouvel onglet sans indication visible.
 - `window.prompt` n'est utilisé que si `navigator.clipboard` n'existe pas (par exemple dans un contexte non sécurisé). Si `readText()` existe mais est refusé ou non pris en charge, l'erreur est interceptée et signalée par `⚠️ Invalid YAML.`, ce qui est trompeur.

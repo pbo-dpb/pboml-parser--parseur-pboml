@@ -36,13 +36,3 @@ Depuis la version 1.0.0, voici la liste des champs communs avec leur nom et leur
 |`type`|String|Obligatoire|Définit le type de tranche|
 |`sources`|Tableau d'objet chaîne localisée|Optionnel|Contient les sources pertinentes au contenu de la tranche|
 |`notes`|Tableau d'objet chaîne localisée|Optionnel|Contient les notes pertinentes au contenu de la tranche|
-
-### Mise en forme des titres (`label` et `referenced_as`)
-
-Le libellé (`label`) et `referenced_as` acceptent le **Markdown en ligne** : `**gras**`, `*italique*`, liens, HTML en ligne comme `<sup>1</sup>`, et entités HTML comme `&nbsp;` (espace insécable) ou `&#8209;` (trait d'union insécable). Dans la table des matières, la légende des tableaux lue par les lecteurs d'écran et le texte de remplacement des images matricielles, la mise en forme est retirée et seul le texte est conservé. Pour afficher tel quel un caractère Markdown comme `*`, il faut l'échapper avec `\` (`\*`).
-
-```yaml
-label:
-  en: "Debt&#8209;to&#8209;GDP ratio, **2024&#8209;25**<sup>1</sup>"
-  fr: "Ratio de la dette au PIB, **2024&#8209;2025**<sup>1</sup>"
-```

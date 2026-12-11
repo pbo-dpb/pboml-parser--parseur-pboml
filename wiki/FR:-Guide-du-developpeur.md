@@ -81,7 +81,6 @@ Le code est organisé en trois couches :
 | Tests unitaires (Vitest, `happy-dom`) | `pnpm run test` |
 | Compilation de production | `pnpm run build` |
 
-- Les tests s'exécutent par défaut dans `happy-dom`. Les fichiers qui ont besoin d'un DOM conforme aux normes commencent par `// @vitest-environment jsdom` : DOMPurify fonctionne mal sous happy-dom, et happy-dom n'analyse pas un document collé complet (`<html><head>…`) comme le font les navigateurs, ce qui faisait échouer les tests du convertisseur HTML vers Markdown (`tests/HtmlMarkdownConverter.test.js`).
 - La compilation utilise **Vite+** (`vp`), avec `@vitejs/plugin-vue` réglé à `customElement: true`, Tailwind CSS v4 et un module SSL de base.
 - La compilation a quatre points d'entrée : `src/main.js`, `index.html`, `index.fr.html` et `editor.html`. Elle génère un fichier `manifest.json`, que les pages hôtes utilisent pour trouver la version courante (voir le README).
 - Le flux GitHub **`compile-and-release`** se lance à la main (`workflow_dispatch`). Il compile le projet, copie `dist/.vite/manifest.json` vers `dist/manifest.json`, publie une version `latest` avec `dist.zip`, téléverse `dist/` dans S3 et invalide le cache CloudFront.

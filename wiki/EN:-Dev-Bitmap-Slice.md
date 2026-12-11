@@ -77,6 +77,6 @@ There is no upload. The editor only stores URLs; hosting and resizing happen out
 
 ## Known quirks and limitations
 
-- `alt` is the slice **label** as plain text (`MarkdownDriver.toPlainText`: Markdown removed, entities decoded). If `label` is empty, the image has an empty `alt`. Long descriptions should go in `alts` (rendered as a collapsible "Text version").
+- `alt` is the slice **label**. If `label` is empty, the image has an empty `alt`. Long descriptions should go in `alts` (rendered as a collapsible "Text version").
 - The whole image is wrapped in a link to the original, which opens in a new tab with no visible indication.
 - `window.prompt` is only used when `navigator.clipboard` does not exist (for example in an insecure context). If `readText()` exists but is refused or unsupported, the error is caught and reported as `⚠️ Invalid YAML.`, which is misleading.
