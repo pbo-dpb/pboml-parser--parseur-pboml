@@ -1,3 +1,9 @@
+// @vitest-environment jsdom
+// Turndown parses its input inside an <x-turndown> wrapper with DOMParser.
+// Clipboard HTML from Word / LibreOffice is a whole document (<html><head>…).
+// Browsers (and jsdom) ignore the stray <html>/<head> tags and keep the
+// content inside the wrapper, as the HTML spec says; happy-dom 21 closes the
+// wrapper instead, so the converter returned "" for whole documents.
 import { describe, it, expect } from "vite-plus/test";
 import HtmlMarkdownConverter from "../src/HtmlMarkdownConverter";
 
