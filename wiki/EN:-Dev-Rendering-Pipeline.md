@@ -52,7 +52,7 @@ The `"html"` argument is meant to allow other output formats (DOCX, PDF) later. 
 | Method | Responsibility |
 |:-|:-|
 | `getSliceWrapperVnode(lang)` | Picks the wrapper element and its styles from `presentation`: `null` → `<section>`, `figure` → `<figure>` (gradient card), `aside` / `aside-2` → `<aside>` (blue card; `aside-2` adds a left border). Sets `id = slice.anchor`, `aria-labelledby`, and `hidden print:flex` for `print_only`. |
-| `_renderLabelTitleVnode(lang)` | Shows the label (with `referenced_as` in front, joined by an en-dash) as `<h2>`, `<header>` (when a presentation is set) or `<figcaption>` (when `figure`). Skipped if `display_label` is false or there is no label in that language. |
+| `_renderLabelTitleVnode(lang)` | Shows the label (with `referenced_as` in front, joined by an en-dash) as `<h2>`, `<header>` (when a presentation is set) or `<figcaption>` (when `figure`). Skipped if `display_label` is false or there is no label in that language. Each part is rendered as **inline Markdown** (`getLabelStringsSpanVnodesForLanguage`, see [Slice titles](#slice-titles)). |
 | `renderReadonlyVnode(lang)` | **Override this.** Returns the slice body. |
 | `_renderMetaVnodes(lang)` | Alts in a `<details>`, then Sources and Notes as `<dl>` blocks. Each entry is rendered as Markdown. |
 | `renderAsVnode(lang, wrap = true)` | Wrapper + `buildVnodes()`. |
@@ -76,6 +76,19 @@ All Markdown goes through `src/MarkdownDriver.js`:
 5. `document.pbomlCallbacks.afterMarkdownRendering(html)` (the result is **not** sanitized again)
 
 Containers that hold Markdown output usually have the `pboml-prose` class. The annotation anchor pass relies on this class (see below).
+
+### Slice titles
+
+Since 2026-12-11, a slice title (`referenced_as` and `label`) is rendered as **inline Markdown** for every slice type: bold, italics, links, inline HTML such as `<sup>`, and HTML entities such as `&nbsp;` or `&#8209;` (non-breaking hyphen). Each part goes through `MarkdownDriver` with `shouldRenderInline(true)` (so it is sanitized by DOMPurify) and is set as the `innerHTML` of its `<span>`.
+
+Places that cannot hold markup use `MarkdownDriver.toPlainText(str)` instead: it renders the same inline Markdown, keeps only the text (entities become their characters) and removes the soft hyphens added by the fiscal-year fix. It is used for:
+
+- the table of contents (`Toc.js`: slice labels, `referenced_as` and the text of heading slices),
+- the screen-reader `<caption>` of tables (`DataTable.__buildTableCaptionNodes`),
+- the `alt` text of bitmap images,
+- the slice descriptions in the editor's structure tree (`StructureTreeSlice.vue`, heading text included).
+
+Limits: the title is not inside a `.pboml-prose` container, so annotation references (`[^1]`) in a title are **not** turned into links. A title written before this change that contains Markdown characters (for example `*` or `_` used literally) now renders them as formatting; escape them with `\`.
 
 ## Annotations
 

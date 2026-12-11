@@ -51,6 +51,7 @@
 </template>
 <script>
     import Slice from "../../../../models/contents/Slice";
+    import MarkdownDriver from "../../../../MarkdownDriver";
     import editorStrings from "../../../../editor-strings";
     import {
         ArrowsUpDownIcon,
@@ -142,16 +143,24 @@
 
                 if (this.slice.referenced_as) {
                     descriptor.push(
-                        this.slice.referenced_as?.[this.language] ?? null,
+                        MarkdownDriver.toPlainText(
+                            this.slice.referenced_as?.[this.language],
+                        ) || null,
                     );
                 }
 
                 if (this.slice.type === "heading") {
                     descriptor.push(
-                        this.slice.content?.[this.language] ?? null,
+                        MarkdownDriver.toPlainText(
+                            this.slice.content?.[this.language],
+                        ) || null,
                     );
                 } else if (this.slice.label) {
-                    descriptor.push(this.slice.label?.[this.language] ?? null);
+                    descriptor.push(
+                        MarkdownDriver.toPlainText(
+                            this.slice.label?.[this.language],
+                        ) || null,
+                    );
                 }
 
                 return descriptor.filter((d) => d).join(" - ");

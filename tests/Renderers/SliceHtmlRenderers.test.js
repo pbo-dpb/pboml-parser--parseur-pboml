@@ -64,6 +64,27 @@ describe("SliceHtmlRenderer (shared behaviour)", () => {
         expect(spans).toEqual(["Box 1", "Label"]);
     });
 
+    it("renders inline markdown and HTML entities in the title", async () => {
+        const { container } = await renderSlice(
+            MarkdownSliceHtmlRenderer,
+            markdownSlice({
+                referenced_as: { en: "Table *A*" },
+                label: { en: "Debt&#8209;to&#8209;GDP, **2024**&nbsp;$<sup>1</sup>" },
+            }),
+        );
+        const spans = container.querySelectorAll("h2 > span");
+        expect(spans).toHaveLength(2);
+        expect(spans[0].innerHTML).toBe("Table <em>A</em>");
+        expect(spans[1].querySelector("strong").textContent).toBe("2024");
+        expect(spans[1].querySelector("sup").textContent).toBe("1");
+        // Entities become their characters (non-breaking hyphen, nbsp).
+        expect(spans[1].textContent).toBe(
+            "Debt\u2011to\u2011GDP, 2024\u00a0$1",
+        );
+        // Inline rendering: no <p> inside the heading.
+        expect(container.querySelector("h2 p")).toBeNull();
+    });
+
     it("hides the label when display_label is false", async () => {
         const { container } = await renderSlice(
             MarkdownSliceHtmlRenderer,
@@ -280,6 +301,29 @@ describe("TableSliceHtmlRenderer", () => {
         );
     });
 
+    it("uses a plain-text caption when the title contains markdown", async () => {
+        const doc = docWith([
+            {
+                type: "table",
+                referenced_as: { en: "Table&nbsp;1" },
+                label: { en: "**Costs** in 2024&#8209;25" },
+                variables: {
+                    year: { is_descriptive: true, label: { en: "Year" } },
+                    cost: { type: "number", label: { en: "Cost" } },
+                },
+                content: [{ year: "2024", cost: 3 }],
+            },
+        ]);
+        const { container } = await mountVnode(() =>
+            new TableSliceHtmlRenderer(doc.slices[0]).renderAsVnode("en"),
+        );
+        const caption = container.querySelector("caption");
+        expect(caption.children).toHaveLength(0);
+        expect(caption.textContent).toBe(
+            "Table\u00a01, Costs in 2024\u201125",
+        );
+    });
+
     // KNOWN BUG: a number in a markdown-type column is passed to marked
     // as-is, and the cell shows marked's error message.
     it.fails("shows numbers stored in a markdown column", async () => {
@@ -327,6 +371,17 @@ describe("BitmapSliceHtmlRenderer", () => {
         expect(img.getAttribute("alt")).toBe("Chart of costs");
         expect(container.querySelector("a").getAttribute("href")).toBe(
             "https://example.com/en.png",
+        );
+    });
+
+    it("strips markdown from the label in the alt text", async () => {
+        const { container } = await renderSlice(BitmapSliceHtmlRenderer, {
+            type: "bitmap",
+            label: { en: "Chart of **costs**&nbsp;($)" },
+            content: { en: "https://example.com/en.png" },
+        });
+        expect(container.querySelector("img").getAttribute("alt")).toBe(
+            "Chart of costs\u00a0($)",
         );
     });
 

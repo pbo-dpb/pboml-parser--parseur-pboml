@@ -105,7 +105,7 @@ Older documents can still have `skip_chart` or `tension` on their entries. They 
 [unit line]         (aria-hidden, only when the whole table has one unit)
 <div overflow-x-auto>
   <table table-fixed>
-    <caption sr-only>   label strings + unit
+    <caption sr-only>   label strings (as plain text, markdown removed) + unit
     <colgroup>          only when entrygroups exist
     <thead>
       [entry-group super row]

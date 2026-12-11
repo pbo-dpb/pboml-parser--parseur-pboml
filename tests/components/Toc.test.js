@@ -106,6 +106,28 @@ describe("Toc", () => {
         expect(topLevelTexts(container)).toEqual(["First", "Last"]);
     });
 
+    it("shows slice titles written in markdown as plain text", async () => {
+        const { container } = await mountToc([
+            md("**Debt**&#8209;to&#8209;GDP <sup>1</sup>", {
+                referenced_as: { en: "Table *1*" },
+            }),
+        ]);
+        const link = container.querySelector("ol.pb__toc_root > li > a[href]");
+        expect(link.querySelector("strong, em, sup")).toBeNull();
+        expect(link.textContent.trim()).toBe(
+            "Table 1Debt\u2011to\u2011GDP 1",
+        );
+    });
+
+    it("shows headings written in markdown as plain text", async () => {
+        const { container } = await mountToc([
+            heading("**Debt**&#8209;to&#8209;GDP, *2024*<sup>1</sup>"),
+        ]);
+        const link = container.querySelector("ol.pb__toc_root > li > a[href]");
+        expect(link.querySelector("strong, em, sup")).toBeNull();
+        expect(link.textContent.trim()).toBe("Debt\u2011to\u2011GDP, 20241");
+    });
+
     it("only shows the top link for an empty document", async () => {
         const { container } = await mountToc([]);
         expect(container.querySelectorAll("nav li")).toHaveLength(1);

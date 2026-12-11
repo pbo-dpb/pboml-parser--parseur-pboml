@@ -10,16 +10,17 @@ export default class SliceHtmlRenderer {
 
     getLabelStringsSpanVnodesForLanguage(language) {
         let labelStrings = this.slice.labelStrings[language];
-        return labelStrings.map((str, index) =>
-            h(
-                "span",
-                {
-                    class:
-                        'not-last:after:content-["–"] after:mx-1 after:text-gray-500' +
-                        (labelStrings.length > 1 ? ` first:font-normal` : ""),
-                },
-                str,
-            ),
+        // Titles (referenced_as and label) accept inline markdown and HTML
+        // entities. MarkdownDriver sanitizes the output with DOMPurify.
+        const md = new MarkdownDriver();
+        md.shouldRenderInline(true);
+        return labelStrings.map((str) =>
+            h("span", {
+                class:
+                    'not-last:after:content-["–"] after:mx-1 after:text-gray-500' +
+                    (labelStrings.length > 1 ? ` first:font-normal` : ""),
+                innerHTML: md.render(str),
+            }),
         );
     }
 

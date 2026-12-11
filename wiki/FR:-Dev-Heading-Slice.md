@@ -62,7 +62,7 @@ Il n'y a pas d'éditeur de présentation, de libellé, d'id ni de métadonnées 
 
 ## Table des matières et structure
 
-- `Toc.js` construit son arborescence à partir des tranches d'en-tête de `level < 3` : les en-têtes de niveau `3` n'apparaissent jamais dans la table des matières.
+- `Toc.js` construit son arborescence à partir des tranches d'en-tête de `level < 3` : les en-têtes de niveau `3` n'apparaissent jamais dans la table des matières. Le texte de l'en-tête y est affiché en texte brut (`MarkdownDriver.toPlainText` : Markdown retiré, entités converties) ; l'arborescence de l'éditeur fait de même.
 - L'importateur de structure crée des en-têtes à partir des éléments Markdown `#` (`level = depth - 1`). Un en-tête de niveau 0 intitulé exactement `Notes` fait passer l'importateur en mode annotations.
 
 ## Particularités et limites connues

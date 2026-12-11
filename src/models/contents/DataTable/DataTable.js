@@ -3,6 +3,7 @@ import DataTableVariable from "./DataTableVariable";
 import DataTableEntry from "./DataTableEntry";
 import rendererStrings from "../../../renderer-strings";
 import DataTableEntryGroup from "./DataTableEntryGroup";
+import MarkdownDriver from "../../../MarkdownDriver";
 
 const isLg = (window.innerWidth > 0 ? window.innerWidth : screen.width) >= 1024;
 
@@ -347,7 +348,10 @@ export default class DataTable {
 
     __buildTableCaptionNodes(language) {
         let captionStrings = [
-            ...(this.state.caption?.[language] ?? []),
+            // Slice title parts may contain inline markdown: plain text here.
+            ...(this.state.caption?.[language] ?? []).map((str) =>
+                MarkdownDriver.toPlainText(str),
+            ),
             this.getWholeTableUnitForLanguage(language),
         ].filter((x) => x);
         if (!captionStrings.length) return [];

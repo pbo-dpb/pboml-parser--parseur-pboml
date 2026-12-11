@@ -52,7 +52,7 @@ L'argument `"html"` doit permettre d'ajouter d'autres formats de sortie (DOCX, P
 | Méthode | Rôle |
 |:-|:-|
 | `getSliceWrapperVnode(lang)` | Choisit l'élément englobant et son style selon `presentation` : `null` → `<section>`, `figure` → `<figure>` (carte en dégradé), `aside` / `aside-2` → `<aside>` (carte bleue ; `aside-2` ajoute une bordure gauche). Définit `id = slice.anchor`, `aria-labelledby`, et `hidden print:flex` pour `print_only`. |
-| `_renderLabelTitleVnode(lang)` | Affiche le libellé (précédé de `referenced_as`, avec un tiret demi-cadratin entre les deux) dans un `<h2>`, un `<header>` (si une présentation est définie) ou un `<figcaption>` (si `figure`). Omis si `display_label` est faux ou s'il n'y a pas de libellé dans cette langue. |
+| `_renderLabelTitleVnode(lang)` | Affiche le libellé (précédé de `referenced_as`, avec un tiret demi-cadratin entre les deux) dans un `<h2>`, un `<header>` (si une présentation est définie) ou un `<figcaption>` (si `figure`). Omis si `display_label` est faux ou s'il n'y a pas de libellé dans cette langue. Chaque partie est rendue en **Markdown en ligne** (`getLabelStringsSpanVnodesForLanguage`, voir [Titres des tranches](#titres-des-tranches)). |
 | `renderReadonlyVnode(lang)` | **À redéfinir.** Retourne le corps de la tranche. |
 | `_renderMetaVnodes(lang)` | Alts dans un `<details>`, puis Sources et Notes dans des blocs `<dl>`. Chaque entrée est rendue en Markdown. |
 | `renderAsVnode(lang, wrap = true)` | Élément englobant + `buildVnodes()`. |
@@ -76,6 +76,19 @@ Tout le Markdown passe par `src/MarkdownDriver.js` :
 5. `document.pbomlCallbacks.afterMarkdownRendering(html)` (le résultat n'est **pas** nettoyé de nouveau)
 
 Les éléments qui contiennent du Markdown rendu ont généralement la classe `pboml-prose`. Le traitement des appels de note s'appuie sur cette classe (voir ci-dessous).
+
+### Titres des tranches
+
+Depuis le 2026-12-11, le titre d'une tranche (`referenced_as` et `label`) est rendu en **Markdown en ligne** pour tous les types de tranches : gras, italique, liens, HTML en ligne comme `<sup>`, et entités HTML comme `&nbsp;` ou `&#8209;` (trait d'union insécable). Chaque partie passe par `MarkdownDriver` avec `shouldRenderInline(true)` (elle est donc nettoyée par DOMPurify) et devient le `innerHTML` de son `<span>`.
+
+Les endroits qui ne peuvent pas contenir de balises utilisent plutôt `MarkdownDriver.toPlainText(str)` : la méthode rend le même Markdown en ligne, ne garde que le texte (les entités deviennent leurs caractères) et retire les traits d'union conditionnels ajoutés par la correction des exercices financiers. Elle sert pour :
+
+- la table des matières (`Toc.js` : libellés des tranches, `referenced_as` et texte des tranches d'en-tête),
+- le `<caption>` des tableaux destiné aux lecteurs d'écran (`DataTable.__buildTableCaptionNodes`),
+- le texte `alt` des images matricielles,
+- la description des tranches dans l'arborescence de l'éditeur (`StructureTreeSlice.vue`, texte des en-têtes compris).
+
+Limites : le titre n'est pas dans un conteneur `.pboml-prose`, donc les appels de note (`[^1]`) dans un titre ne deviennent **pas** des liens. Un titre écrit avant ce changement qui contient des caractères Markdown utilisés tels quels (par exemple `*` ou `_`) les affiche maintenant comme de la mise en forme ; il faut les échapper avec `\`.
 
 ## Annotations
 

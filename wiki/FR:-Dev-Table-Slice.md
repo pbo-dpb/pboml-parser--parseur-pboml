@@ -105,7 +105,7 @@ D'anciens documents peuvent encore contenir `skip_chart` ou `tension` dans leurs
 [ligne d'unité]     (aria-hidden, seulement si tout le tableau a une seule unité)
 <div overflow-x-auto>
   <table table-fixed>
-    <caption sr-only>   libellés + unité
+    <caption sr-only>   libellés (en texte brut, sans Markdown) + unité
     <colgroup>          seulement s'il y a des entrygroups
     <thead>
       [super-ligne des groupes d'entrées]

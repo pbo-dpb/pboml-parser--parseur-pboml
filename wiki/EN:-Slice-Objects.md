@@ -204,6 +204,14 @@ The `alts` field is optional. It can be used to add textual descriptions related
 
 The `label` field is optional. It can be used to add a label to a slice. The `label` field contains a Localized String Object. Each String Objects is represented in the supported languages (see [Supported Languages](./EN:-Supported-Languages)).
 
+The label (and `referenced_as`) accepts **inline Markdown**: `**bold**`, `*italics*`, links, inline HTML such as `<sup>1</sup>`, and HTML entities such as `&nbsp;` (non-breaking space) or `&#8209;` (non-breaking hyphen). In the table of contents, the screen-reader caption of tables and the alt text of bitmap images, the formatting is removed and only the text is kept. To show a Markdown character such as `*` as is, escape it with `\` (`\*`).
+
+```yaml
+label:
+  en: "Debt&#8209;to&#8209;GDP ratio, **2024&#8209;25**<sup>1</sup>"
+  fr: "Ratio de la dette au PIB, **2024&#8209;2025**<sup>1</sup>"
+```
+
 #### Example - `label` field
 
 ```yaml

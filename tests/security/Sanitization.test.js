@@ -21,6 +21,7 @@ import BitmapSlice from "../../src/models/contents/BitmapSlice";
 import SvgSliceHtmlRenderer from "../../src/Renderers/Html/SvgSliceHtmlRenderer";
 import HtmlSliceHtmlRenderer from "../../src/Renderers/Html/HtmlSliceHtmlRenderer";
 import BitmapSliceHtmlRenderer from "../../src/Renderers/Html/BitmapSliceHtmlRenderer";
+import MarkdownSliceHtmlRenderer from "../../src/Renderers/Html/MarkdownSliceHtmlRenderer";
 import { mountVnode, shadowHtml, yamlDocument, waitUntil } from "../helpers";
 
 /**
@@ -75,6 +76,35 @@ describe("Markdown rendering (MarkdownDriver)", () => {
         md.shouldRenderInline(true);
         expectClean(md.render(`Title ${XSS.imgOnerror}`));
     });
+});
+
+describe("Slice titles", () => {
+    beforeEach(() => vi.stubEnv("NODE_ENV", "production"));
+    afterEach(() => vi.unstubAllEnvs());
+
+    it.each(Object.entries(XSS))(
+        "removes %s from a slice title",
+        async (_, payload) => {
+            const doc = new PBOMLDocument(
+                yamlDocument({
+                    slices: [
+                        {
+                            type: "markdown",
+                            referenced_as: { en: `Box ${payload}` },
+                            label: { en: `**Title** ${payload}` },
+                            content: { en: "x" },
+                        },
+                    ],
+                }),
+            );
+            const { container } = await mountVnode(() =>
+                new MarkdownSliceHtmlRenderer(doc.slices[0]).renderAsVnode("en"),
+            );
+            const title = container.querySelector("h2");
+            expect(title.querySelector("strong").textContent).toBe("Title");
+            expectClean(title.innerHTML);
+        },
+    );
 });
 
 describe("HTML slices (HtmlRenderer)", () => {

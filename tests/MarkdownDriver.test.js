@@ -87,6 +87,34 @@ describe("MarkdownDriver", () => {
         );
     });
 
+    describe("toPlainText", () => {
+        it("drops markup and decodes entities", () => {
+            expect(
+                MarkdownDriver.toPlainText(
+                    "**Debt**&#8209;to&#x2011;GDP&nbsp;$ <sup>1</sup> &amp; *more*",
+                ),
+            ).toBe("Debt\u2011to\u2011GDP\u00a0$ 1 & more");
+        });
+
+        it("leaves plain text unchanged", () => {
+            expect(MarkdownDriver.toPlainText("Costs (2024-25), $")).toBe(
+                "Costs (2024-25), $",
+            );
+        });
+
+        it("does not keep the soft hyphen added to fiscal years", () => {
+            expect(MarkdownDriver.toPlainText("**2024-25**")).toBe("2024-25");
+        });
+
+        it.each([undefined, null, {}])("returns '' for %o", (value) => {
+            expect(MarkdownDriver.toPlainText(value)).toBe("");
+        });
+
+        it("accepts numbers", () => {
+            expect(MarkdownDriver.toPlainText(2025)).toBe("2025");
+        });
+    });
+
     // Bare domains (no "https://" or "www.") are only linked by the linkify
     // extension; GFM already links full URLs for every driver.
     it("keeps URL conversion local to the driver that asked for it", () => {
